@@ -1,0 +1,121 @@
+{
+  "brand": {
+    "title": "Driving & Vehicle License Department",
+    "shortTitle": "DVLD Egypt",
+    "subtitle": "Digital Driver Licensing Services Portal — Egypt"
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "licenseClasses": "License Classes",
+    "howItWorks": "How It Works",
+    "feeCalculator": "Fee Calculator",
+    "news": "News",
+    "login": "Citizen Sign In",
+    "register": "Create Account",
+    "applyNow": "Apply Now",
+    "staffLogin": "Staff Portal",
+    "portal": "My Portal",
+    "myApps": "My Applications",
+    "appointments": "Appointments",
+    "licenses": "My Licenses",
+    "payments": "Payments",
+    "profile": "My Profile",
+    "adminPanel": "Admin Dashboard",
+    "logout": "Sign Out",
+    "skipToMain": "Skip to main content"
+  },
+  "theme": {
+    "light": "Light Mode",
+    "dark": "Dark Mode",
+    "toggle": "Toggle Theme"
+  },
+  "language": {
+    "ar": "العربية",
+    "en": "English",
+    "switchLabel": "Switch Language"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "archive": "Archive",
+    "search": "Search",
+    "reset": "Reset",
+    "submit": "Submit",
+    "back": "Back",
+    "next": "Next",
+    "retry": "Retry",
+    "close": "Close",
+    "confirm": "Confirm",
+    "print": "Print"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "verified": "Verified",
+    "unverified": "Unverified",
+    "pending_review": "Pending Review",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "draft": "Draft",
+    "published": "Published",
+    "unpublished": "Unpublished"
+  },
+  "documents": {
+    "types": {
+      "national_id_copy": "National ID Copy",
+      "training_certificate": "Driving Training Certificate",
+      "medical_report": "Medical Report",
+      "damaged_license_photo": "Damaged License Photo",
+      "police_report": "Police Report"
+    },
+    "uploadHint": "Drag & drop file here or click to browse (JPG / PNG / WebP / PDF)",
+    "photoHint": "Drag & drop personal photo or click to browse (Max 2 MB)",
+    "viewFile": "View / Download",
+    "previewBtn": "View",
+    "downloadBtn": "Download"
+  },
+  "gender": {
+    "male": "Male",
+    "female": "Female"
+  },
+  "states": {
+    "loading": "Loading...",
+    "emptyTitle": "No records found",
+    "emptyDescription": "There are no matching items to display right now.",
+    "errorTitle": "Something went wrong",
+    "requestId": "Request ID"
+  },
+  "footer": {
+    "rights": "© 2026 Driving & Vehicle License Department — All Rights Reserved",
+    "currencyNote": "Digital Driver Licensing Services Portal — Arab Republic of Egypt",
+    "workingHoursValue": "Sun – Thu · 8:00 AM – 4:00 PM",
+    "headquartersValue": "Cairo Central Traffic Unit, New Cairo",
+    "ctaEyebrow": "Fast, Transparent & Official",
+    "ctaTitle": "Ready to Start Your Driving License Journey?",
+    "ctaSubtitle": "Register with your 14-digit Egyptian National ID, verify eligibility in seconds, and track every step online in EGP.",
+    "ctaPrimary": "Apply for a License",
+    "ctaSecondary": "Read Official Guides",
+    "aboutDesc": "The unified Egyptian digital platform for issuing, renewing, and managing driving licenses across all 7 official vehicle categories.",
+    "quickLinksTitle": "Quick Links",
+    "servicesTitle": "Licensing Services",
+    "serviceLinks": {
+      "newLicense": "First-Time Driving License",
+      "renewLicense": "License Renewal",
+      "replaceLostDamaged": "Lost & Damaged Replacement",
+      "releaseDetained": "Release Detained License",
+      "internationalLicense": "International Driving Permit",
+      "bookExam": "Test Appointment Booking"
+    },
+    "contactTitle": "Contact & Bulletins",
+    "newsletterTitle": "Subscribe to Traffic Advisories",
+    "newsletterPlaceholder": "you@example.com",
+    "newsletterBtn": "Subscribe",
+    "newsletterSuccess": "Subscribed to official advisories!",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Use"
+  }
+}

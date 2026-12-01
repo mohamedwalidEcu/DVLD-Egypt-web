@@ -1,0 +1,146 @@
+{
+  "hero": {
+    "badge": "Unified Digital Licensing Platform",
+    "title": "Egyptian Driving License Services,",
+    "titleAccent": "Modern, Fast & Secure",
+    "subtitle": "Apply for a new driving license, renew or replace an existing card, book test slots, or request an international license in EGP.",
+    "ctaPrimary": "Get Started — Citizen Registration",
+    "ctaSecondary": "Citizen Sign In",
+    "stats": {
+      "services": "Core Services",
+      "classes": "License Classes",
+      "currency": "Official EGP Fees",
+      "availability": "24/7 Portal"
+    },
+    "showcase": {
+      "title": "Digital License Preview",
+      "carTab": "Class 3 Car",
+      "motoTab": "Class 1 Moto",
+      "intlTab": "International",
+      "flipBtn": "View Test Progress",
+      "frontBtn": "Card Front",
+      "sampleHolder": "Youssef Ahmed Mansour",
+      "sampleClassCar": "Class 3 — Private Car",
+      "sampleClassMoto": "Class 1 — Light Motorcycle",
+      "sampleClassIntl": "International Driving Permit",
+      "cairoUnit": "Cairo Central Traffic Unit",
+      "validUntil": "Valid 10 Years",
+      "validIntl": "Valid 1 Year (Capped)",
+      "testsCompleted": "Sequential Tests Passed",
+      "vision": "Vision Exam",
+      "written": "Written Exam",
+      "practical": "Practical Driving"
+    }
+  },
+  "simulator": {
+    "badge": "Interactive Calculator",
+    "title": "Check Eligibility & Estimate EGP Fees Instantly",
+    "subtitle": "Pick a service and license class to simulate real DVLD rules and itemized fees before applying",
+    "chooseService": "1. Choose Service",
+    "chooseClass": "2. Choose License Class",
+    "ageSlider": "3. Applicant Age: {{age}} years",
+    "eligibleNow": "Eligible to apply immediately!",
+    "notEligibleAge": "Minimum required age for this class is {{min}} years (currently {{age}}).",
+    "submissionFee": "Submission Fee",
+    "testsFees": "Required Tests",
+    "issuanceFee": "Class Issuance Fee",
+    "totalEstimated": "Total Estimated Journey",
+    "applyCta": "Proceed to Service",
+    "noTestsNeeded": "No exams required"
+  },
+  "servicesSection": {
+    "title": "Seven Core Licensing Services",
+    "subtitle": "All DVLD services unified under strict eligibility, transparent EGP fees, and digital workflow rules",
+    "tabs": {
+      "all": "All Services (7)",
+      "issuance": "New & Tests",
+      "maintenance": "Renew & Replace",
+      "special": "Detentions & Intl"
+    },
+    "items": [
+      { "code": "new", "title": "First-Time License", "desc": "Apply across 7 license classes with sequential Vision, Written, and Practical tests." },
+      { "code": "retake", "title": "Test Retake", "desc": "Schedule a new attempt linked to a failed test number." },
+      { "code": "renew", "title": "License Renewal", "desc": "Renew expired or expiring licenses up to 30 days early with a Vision test." },
+      { "code": "lost", "title": "Lost Replacement", "desc": "Replace an active, non-detained lost license retaining original expiry." },
+      { "code": "damaged", "title": "Damaged Replacement", "desc": "Replace a damaged card upon surrendering the physical damaged card." },
+      { "code": "release", "title": "Detained Release", "desc": "Settle detention fines and release fees in EGP." },
+      { "code": "intl", "title": "International License", "desc": "For active, non-detained Class 3 holders with 1-year configurable validity." }
+    ]
+  },
+  "classesSection": {
+    "title": "Seven Driving License Classes",
+    "subtitle": "Official Egyptian licensing categories with age minimums, validity periods, and EGP fees"
+  },
+  "howItWorks": {
+    "title": "How the Digital Process Works",
+    "subtitle": "Four clear steps from online registration to collecting your official driving license",
+    "steps": [
+      { "title": "1. Register & Verify Identity", "desc": "Create your account with your 14-digit Egyptian National ID and upload required documents." },
+      { "title": "2. Submit & Pay in EGP", "desc": "Check instant eligibility, submit your service request, and pay fees online or at the branch." },
+      { "title": "3. Book & Pass Tests", "desc": "Book available Vision and Written slots directly; complete Practical driving assessment at the unit." },
+      { "title": "4. Receive Your License", "desc": "Once all checks and class fees are completed, your driving license is issued and visible digitally." }
+    ]
+  },
+  "whyChoose": {
+    "eyebrow": "Why Our Digital Platform",
+    "title": "Engineered for Speed, Clarity & Civic Trust",
+    "subtitle": "Every step from National ID validation to test slot scheduling and EGP receipts is automated with full auditability.",
+    "cardBadgeTitle": "Official Cairo Traffic Operations",
+    "cardBadgeSubtitle": "Real-time synchronization across citizen portal & branch counters",
+    "items": [
+      { "title": "Verified National ID Security", "desc": "Automatic 14-digit Egyptian National ID validation with encrypted session protection." },
+      { "title": "Modern Testing Units", "desc": "Structured Vision, Theory, and Practical assessments with instant digital result notifications." },
+      { "title": "Live Status & EGP Receipts", "desc": "Itemized receipts in Egyptian Pounds and step-by-step timeline updates on every application." },
+      { "title": "Local & International Coverage", "desc": "Seamless issuance across all 7 domestic vehicle classes plus International Driving Permits." }
+    ]
+  },
+  "testimonials": {
+    "eyebrow": "Citizen Feedback",
+    "title": "Trusted by Drivers Across Egypt",
+    "items": [
+      { "quote": "Booking my vision and theory slots online saved hours at the traffic unit, and every fee in EGP was clear upfront.", "name": "Mariam Khaled", "role": "Class 3 Private Car Holder · Cairo" },
+      { "quote": "Renewing my license and tracking my digital card from the citizen dashboard was remarkably smooth and modern.", "name": "karim Hisham", "role": "License Renewal · Giza" },
+      { "quote": "Applying for my International Driving Permit took less than five minutes using my verified Class 3 license.", "name": "Nourhan Tarek", "role": "International Permit · Alexandria" }
+    ]
+  },
+  "newsPreview": {
+    "title": "Latest Department News & Announcements",
+    "subtitle": "Official updates, service schedules, and public traffic advisories",
+    "viewAll": "View All News",
+    "readMore": "Read Article",
+    "pinned": "Featured",
+    "empty": "No news announcements have been published yet.",
+    "placeholder": "Connected to the live Bilingual News CMS."
+  },
+  "newsPage": {
+    "title": "Department News & Announcements",
+    "subtitle": "Official bulletins and procedural updates from the Driving & Vehicle License Department",
+    "backToNews": "Back to All News",
+    "publishedOn": "Published on {{date}}",
+    "notFound": "This news article could not be found or is no longer published."
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Clear answers to common questions about exams, renewals, replacements, and international permits.",
+    "helpTitle": "Need Direct Assistance?",
+    "helpDesc": "Our citizen support team is available Sunday through Thursday to help with your application.",
+    "items": [
+      {
+        "q": "Can I book the Practical driving test online?",
+        "a": "By default, citizens book Vision and Written tests online, while Practical driving tests are scheduled at the branch counter."
+      },
+      {
+        "q": "When can I apply to renew an active license?",
+        "a": "You can submit a license renewal request once it is expired or within 30 days prior to its expiration date."
+      },
+      {
+        "q": "Do I need to surrender a card for a Lost License Replacement?",
+        "a": "No. Physical card surrender is required only for Damaged License Replacement and License Renewal."
+      },
+      {
+        "q": "How long is an International Driving License valid?",
+        "a": "The default validity is 1 year, and it never exceeds the expiration date of your local Class 3 license."
+      }
+    ]
+  }
+}

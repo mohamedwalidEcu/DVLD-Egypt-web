@@ -1,0 +1,76 @@
+/* Modern Egyptian Civic Traffic Platform — Semantic Design Tokens */
+:root {
+  color-scheme: light;
+
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f1f5f9;
+  --bg-surface-overlay: #ffffff;
+
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --fg-primary: #0b172a;
+  --fg-secondary: #334155;
+  --fg-muted: #64748b;
+
+  /* Vibrant Civic Crimson Action Accent + Deep Midnight Navy Chrome */
+  --brand-primary: #dc2626;
+  --brand-primary-hover: #b91c1c;
+  --brand-primary-fg: #ffffff;
+  --brand-accent: #d97706;
+
+  --brand-navy: #081529;
+  --brand-navy-surface: #0f213d;
+  --brand-navy-border: #1d3557;
+  --brand-crimson: #e11d48;
+
+  --status-success-bg: #ecfdf5;
+  --status-success-fg: #047857;
+  --status-warning-bg: #fffbeb;
+  --status-warning-fg: #b45309;
+  --status-danger-bg: #fef2f2;
+  --status-danger-fg: #dc2626;
+  --status-info-bg: #eff6ff;
+  --status-info-fg: #1d4ed8;
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-fg: #334155;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Layered deep slate-navy surfaces — never pure #000000 */
+  --bg-canvas: #09111f;
+  --bg-surface: #101c30;
+  --bg-surface-subtle: #172742;
+  --bg-surface-overlay: #1d3050;
+
+  --border-subtle: #243856;
+  --border-strong: #365078;
+
+  --fg-primary: #f8fafc;
+  --fg-secondary: #cbd5e1;
+  --fg-muted: #94a3b8;
+
+  --brand-primary: #e11d48;
+  --brand-primary-hover: #be123c;
+  --brand-primary-fg: #ffffff;
+  --brand-accent: #f59e0b;
+
+  --brand-navy: #060f1e;
+  --brand-navy-surface: #0d1c35;
+  --brand-navy-border: #1b3154;
+  --brand-crimson: #f43f5e;
+
+  --status-success-bg: #082f22;
+  --status-success-fg: #34d399;
+  --status-warning-bg: #362207;
+  --status-warning-fg: #fbbf24;
+  --status-danger-bg: #3b1219;
+  --status-danger-fg: #fb7185;
+  --status-info-bg: #102847;
+  --status-info-fg: #60a5fa;
+  --status-neutral-bg: #1e293b;
+  --status-neutral-fg: #cbd5e1;
+}

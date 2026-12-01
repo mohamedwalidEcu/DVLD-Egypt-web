@@ -1,0 +1,121 @@
+{
+  "brand": {
+    "title": "إدارة ترخيص السواقين والمركبات",
+    "shortTitle": "ترخيص السواقين",
+    "subtitle": "البوابة الرقمية للخدمات المرورية — جمهورية مصر العربية"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "services": "الخدمات",
+    "licenseClasses": "فئات الرخص",
+    "howItWorks": "خطوات التقديم",
+    "feeCalculator": "حاسبة الرسوم",
+    "news": "الأخبار",
+    "login": "دخول المواطنين",
+    "register": "حساب جديد",
+    "applyNow": "ابدأ التقديم",
+    "staffLogin": "بوابة الموظفين",
+    "portal": "حسابي",
+    "myApps": "طلباتي",
+    "appointments": "المواعيد",
+    "licenses": "رخصي",
+    "payments": "المدفوعات",
+    "profile": "الملف الشخصي",
+    "adminPanel": "لوحة الإدارة",
+    "logout": "تسجيل الخروج",
+    "skipToMain": "الانتقال إلى المحتوى الرئيسي"
+  },
+  "theme": {
+    "light": "الوضع الفاتح",
+    "dark": "الوضع الداكن",
+    "toggle": "تبديل المظهر"
+  },
+  "language": {
+    "ar": "العربية",
+    "en": "English",
+    "switchLabel": "تغيير اللغة"
+  },
+  "actions": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "create": "إنشاء",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "archive": "أرشفة",
+    "search": "بحث",
+    "reset": "إعادة ضبط",
+    "submit": "إرسال",
+    "back": "رجوع",
+    "next": "التالي",
+    "retry": "إعادة المحاولة",
+    "close": "إغلاق",
+    "confirm": "تأكيد",
+    "print": "طباعة"
+  },
+  "status": {
+    "active": "نشط",
+    "inactive": "غير نشط",
+    "verified": "موثق",
+    "unverified": "قيد التحقق",
+    "pending_review": "قيد المراجعة",
+    "accepted": "مقبول",
+    "rejected": "مرفوض",
+    "draft": "مسودة",
+    "published": "منشور",
+    "unpublished": "غير منشور"
+  },
+  "documents": {
+    "types": {
+      "national_id_copy": "صورة بطاقة الرقم القومي",
+      "training_certificate": "شهادة إتمام دورة القيادة",
+      "medical_report": "تقرير طبي",
+      "damaged_license_photo": "صورة الرخصة التالفة",
+      "police_report": "محضر فقدان رسمي"
+    },
+    "uploadHint": "اسحب الملف هنا أو اضغط للاختيار (JPG / PNG / WebP / PDF)",
+    "photoHint": "اسحب الصورة الشخصية أو اضغط للاختيار (بحد أقصى 2 ميجابايت)",
+    "viewFile": "عرض / تحميل",
+    "previewBtn": "عرض",
+    "downloadBtn": "تنزيل"
+  },
+  "gender": {
+    "male": "ذكر",
+    "female": "أنثى"
+  },
+  "states": {
+    "loading": "جاري التحميل...",
+    "emptyTitle": "لا توجد بيانات للعرض",
+    "emptyDescription": "لم يتم العثور على سجلات مطابقة في الوقت الحالي.",
+    "errorTitle": "تعذر إتمام العملية",
+    "requestId": "رقم المرجع"
+  },
+  "footer": {
+    "rights": "© 2026 إدارة ترخيص السواقين والمركبات — جميع الحقوق محفوظة",
+    "currencyNote": "بوابة الخدمات المرورية الرقمية — جمهورية مصر العربية",
+    "workingHoursValue": "الأحد – الخميس · 8:00 ص – 4:00 م",
+    "headquartersValue": "وحدة مرور القاهرة المركزية — القاهرة الجديدة",
+    "ctaEyebrow": "خدمة رقمية موثوقة وسريعة",
+    "ctaTitle": "هل أنت مستعد لبدء إجراءات رخصة قيادتك؟",
+    "ctaSubtitle": "سجّل بالرقم القومي المكون من 14 رقماً، تحقق من أهليتك في ثوانٍ، وتابع كافة خطواتك ورسومك بالجنيه المصري.",
+    "ctaPrimary": "قدّم طلب رخصة الآن",
+    "ctaSecondary": "الأخبار والإرشادات",
+    "aboutDesc": "المنصة الرقمية الموحدة لإصدار وتجديد وإدارة رخص القيادة المحلية والدولية عبر فئات المركبات السبع المعتمدة في جمهورية مصر العربية.",
+    "quickLinksTitle": "روابط سريعة",
+    "servicesTitle": "خدمات التراخيص",
+    "serviceLinks": {
+      "newLicense": "إصدار رخصة قيادة لأول مرة",
+      "renewLicense": "تجديد رخصة القيادة",
+      "replaceLostDamaged": "استخراج بدل فاقد أو تالف",
+      "releaseDetained": "فك حجز رخصة قيادة",
+      "internationalLicense": "رخصة القيادة الدولية",
+      "bookExam": "حجز مواعيد الاختبارات"
+    },
+    "contactTitle": "التواصل والنشرات",
+    "newsletterTitle": "اشترك في التنويهات المرورية",
+    "newsletterPlaceholder": "you@example.com",
+    "newsletterBtn": "اشتراك",
+    "newsletterSuccess": "تم تسجيل بريدك لتلقي التنويهات الرسمية!",
+    "privacyPolicy": "سياسة الخصوصية",
+    "termsOfService": "شروط الاستخدام"
+  }
+}

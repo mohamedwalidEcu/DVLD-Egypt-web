@@ -1,0 +1,134 @@
+{
+  "welcome": "مرحباً بك في بوابة المواطن، {{name}}",
+  "subtitle": "تم تسجيل دخولك بنجاح عبر الرقم القومي — يمكنك إدارة ملفك الشخصي وصورتك ومستنداتك من صفحة الملف الشخصي.",
+  "identityStatus": "حالة توثيق الهوية الشخصية",
+  "accountSummary": "بيانات حساب المواطن",
+  "nationalId": "الرقم القومي",
+  "personNumber": "رقم السجل الشخصي",
+  "phone": "رقم الموبايل",
+  "email": "البريد الإلكتروني",
+  "goToProfile": "إدارة الملف الشخصي والمستندات",
+  "browseServices": "تصفح الخدمات والتقديم",
+  "stats": {
+    "activeApps": "الطلبات النشطة",
+    "pendingPayments": "مدفوعات معلقة",
+    "completedApps": "الطلبات المكتملة",
+    "upcomingAppointments": "اختبارات قادمة",
+    "activeLicenses": "رخص سارية"
+  },
+  "profile": {
+    "title": "الملف الشخصي والمستندات",
+    "subtitle": "بيانات الهوية الرسمية تُعدَّل عبر موظف الوحدة المختص، ويمكنك تحديث بيانات التواصل ورفع المستندات هنا",
+    "civilCardTitle": "بيانات الهوية المسجلة",
+    "fullName": "الاسم الرباعي",
+    "dateOfBirth": "تاريخ الميلاد",
+    "gender": "النوع",
+    "nationality": "الجنسية",
+    "photoTitle": "الصورة الشخصية",
+    "uploadPhoto": "تحديث الصورة",
+    "contactTitle": "بيانات التواصل والاسم اللاتيني",
+    "nameEnTitle": "الاسم الرباعي بالإنجليزية (مطلوب للرخصة الدولية)",
+    "saveSuccess": "تم حفظ التعديلات بنجاح",
+    "documentsTitle": "المستندات المرفوعة",
+    "uploadDocument": "رفع مستند جديد",
+    "docType": "نوع المستند",
+    "passwordTitle": "تغيير كلمة المرور",
+    "passwordChanged": "تم تغيير كلمة المرور بنجاح — يرجى تسجيل الدخول مجدداً."
+  },
+  "detentionAlertTitle": "تنبيه حجز رخصة قيادة",
+  "detentionAlertBody": "لديك حالياً {{count}} رخصة قيادة محجوزة. يرجى تقديم طلب فك حجز وسداد الغرامة لاستعادة صلاحية الرخصة.",
+  "viewDetentionsLink": "عرض رخصي",
+  "notifications": {
+    "bellLabel": "الإشعارات",
+    "title": "مركز الإشعارات",
+    "subtitle": "متابعة فورية لتحديثات الطلبات، المدفوعات بالجنيه المصري، مواعيد الاختبارات، والرخص",
+    "markAllRead": "تحديد الكل كمقروء",
+    "markRead": "تمت القراءة",
+    "viewAll": "عرض كل الإشعارات",
+    "filterAll": "الكل",
+    "filterUnread": "غير المقروءة فقط",
+    "empty": "لا توجد إشعارات حالياً",
+    "emptyDesc": "ستظهر هنا تنبيهات الطلبات والمواعيد والإيصالات والرخص عند حدوث أي تحديث.",
+    "openTarget": "عرض التفاصيل",
+    "passLabel": "ناجح",
+    "failLabel": "راسب",
+    "templates": {
+      "applicationStatusChanged": {
+        "title": "تحديث حالة الطلب #{{applicationNumber}}",
+        "body": "حالة طلب {{serviceName}} أصبحت الآن: {{status}}."
+      },
+      "paymentPaid": {
+        "title": "تأكيد سداد الإيصال #{{paymentNumber}}",
+        "body": "تم سداد مبلغ {{amount}} بنجاح."
+      },
+      "paymentFailed": {
+        "title": "فشل محاولة السداد (#{{paymentNumber}})",
+        "body": "يرجى إعادة المحاولة من صفحة الدفع."
+      },
+      "paymentExpired": {
+        "title": "انتهت مهلة الدفع (#{{paymentNumber}})",
+        "body": "انتهت صلاحية جلسة الدفع المعلقة تلقائياً."
+      },
+      "appointmentBooked": {
+        "title": "تم حجز موعد الاختبار #{{appointmentNumber}}",
+        "body": "موعد اختبار {{testType}} في {{appointmentDate}}."
+      },
+      "appointmentRescheduled": {
+        "title": "تعديل موعد الاختبار #{{appointmentNumber}}",
+        "body": "الموعد الجديد: {{appointmentDate}}."
+      },
+      "appointmentCancelled": {
+        "title": "إلغاء موعد الاختبار #{{appointmentNumber}}",
+        "body": "تم إلغاء موعد الاختبار الخاص بك."
+      },
+      "appointmentReminder": {
+        "title": "تذكير بموعد الاختبار خلال 24 ساعة (#{{appointmentNumber}})",
+        "body": "تذكير بموعد اختبار {{testType}} المقرر في {{appointmentDate}}."
+      },
+      "appointmentNoShowFirst": {
+        "title": "تسجيل تغيب عن الاختبار #{{appointmentNumber}} (المرة الأولى)",
+        "body": "تغيبت عن اختبار {{testType}} — يمكنك إعادة حجز الموعد لمرة واحدة مجاناً بدون رسوم."
+      },
+      "appointmentNoShowSecond": {
+        "title": "تسجيل تغيب عن الاختبار #{{appointmentNumber}} (المرة الثانية)",
+        "body": "تغيبت للمرة الثانية عن اختبار {{testType}} — تتطلب إعادة الحجز سداد رسوم اختبار جديدة. التغيب الثالث يلغي الطلب بالكامل."
+      },
+      "appointmentNoShowCancelled": {
+        "title": "إلغاء الطلب #{{applicationNumber}} لتكرار التغيب (3 مرات)",
+        "body": "تم إلغاء طلب الرخصة بالكامل بعد التغيب عن الامتحان للمرة الثالثة (#{{appointmentNumber}}). يلزم تقديم طلب جديد من البداية."
+      },
+      "testResultRecorded": {
+        "title": "نتيجة الاختبار #{{testNumber}}: {{resultLabel}}",
+        "body": "تم تسجيل نتيجة اختبار {{testType}}."
+      },
+      "licenseIssued": {
+        "title": "تم إصدار الرخصة رقم #{{licenseNumber}}",
+        "body": "أصبحت رخصتك سارية ويمكنك عرضها من صفحة رخصي."
+      },
+      "licenseDetained": {
+        "title": "تم حجز الرخصة #{{licenseNumber}}",
+        "body": "تم تسجيل محضر حجز #{{detentionNumber}} بغرامة قدرها {{fineAmount}}."
+      },
+      "licenseReleased": {
+        "title": "تم فك حجز الرخصة #{{licenseNumber}}",
+        "body": "تم إنهاء محضر الحجز #{{detentionNumber}} وإعادة تفعيل الرخصة."
+      },
+      "licenseExpiringSoon": {
+        "title": "تنبيه اقتراب انتهاء الرخصة #{{licenseNumber}}",
+        "body": "تنتهي الرخصة في {{expirationDate}} (متبقي {{daysRemaining}} يوم). يمكنك التقديم للتجديد الآن."
+      },
+      "documentRejected": {
+        "title": "مطلوب إعادة رفع مستند",
+        "body": "تم رفض {{documentType}}: {{reason}}"
+      },
+      "securityTokenReuse": {
+        "title": "تنبيه أمني: إغلاق الجلسات",
+        "body": "تم رصد إعادة استخدام غير مصرح بها لرمز الجلسة وإغلاق الجلسات النشطة."
+      },
+      "securityPasswordChanged": {
+        "title": "تم تغيير كلمة المرور",
+        "body": "تم تحديث كلمة مرور حسابك بنجاح."
+      }
+    }
+  }
+}

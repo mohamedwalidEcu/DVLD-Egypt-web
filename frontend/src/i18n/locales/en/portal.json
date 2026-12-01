@@ -1,0 +1,134 @@
+{
+  "welcome": "Welcome to the Citizen Portal, {{name}}",
+  "subtitle": "You are authenticated via your Egyptian National ID. Manage your profile, photo, and uploaded documents from My Profile.",
+  "identityStatus": "Identity Verification Status",
+  "accountSummary": "Citizen Account Summary",
+  "nationalId": "National ID",
+  "personNumber": "Person Number",
+  "phone": "Mobile Phone",
+  "email": "Email Address",
+  "goToProfile": "Manage Profile & Documents",
+  "browseServices": "Browse Services & Apply",
+  "stats": {
+    "activeApps": "Active Applications",
+    "pendingPayments": "Pending Payments",
+    "completedApps": "Completed Applications",
+    "upcomingAppointments": "Upcoming Tests",
+    "activeLicenses": "Active Licenses"
+  },
+  "profile": {
+    "title": "My Profile & Documents",
+    "subtitle": "Civil identity fields require branch verification to edit; you can update contact details and upload documents below",
+    "civilCardTitle": "Registered Civil Identity",
+    "fullName": "Full Name",
+    "dateOfBirth": "Date of Birth",
+    "gender": "Gender",
+    "nationality": "Nationality",
+    "photoTitle": "Personal Photo",
+    "uploadPhoto": "Update Photo",
+    "contactTitle": "Contact Information & Latin Name",
+    "nameEnTitle": "4-Part Name in English (required for International License)",
+    "saveSuccess": "Profile changes saved successfully",
+    "documentsTitle": "Uploaded Documents",
+    "uploadDocument": "Upload New Document",
+    "docType": "Document Type",
+    "passwordTitle": "Change Password",
+    "passwordChanged": "Password updated successfully. Please sign in again."
+  },
+  "detentionAlertTitle": "Active License Detention Alert",
+  "detentionAlertBody": "You currently have {{count}} detained license(s). Submit a Detention Release application and settle the fine to restore driving privileges.",
+  "viewDetentionsLink": "View My Licenses",
+  "notifications": {
+    "bellLabel": "Notifications",
+    "title": "Notifications Center",
+    "subtitle": "Real-time updates for your applications, EGP payments, test appointments, and driving licenses",
+    "markAllRead": "Mark All Read",
+    "markRead": "Mark Read",
+    "viewAll": "View All Notifications",
+    "filterAll": "All",
+    "filterUnread": "Unread Only",
+    "empty": "No notifications yet",
+    "emptyDesc": "Updates on your licensing applications, tests, and receipts will appear here.",
+    "openTarget": "View Details",
+    "passLabel": "Passed",
+    "failLabel": "Failed",
+    "templates": {
+      "applicationStatusChanged": {
+        "title": "Application #{{applicationNumber}} Updated",
+        "body": "{{serviceName}} is now {{status}}."
+      },
+      "paymentPaid": {
+        "title": "EGP Payment Confirmed (#{{paymentNumber}})",
+        "body": "Settled {{amount}} successfully."
+      },
+      "paymentFailed": {
+        "title": "Payment Attempt Failed (#{{paymentNumber}})",
+        "body": "Please retry your payment from the checkout page."
+      },
+      "paymentExpired": {
+        "title": "Payment Window Expired (#{{paymentNumber}})",
+        "body": "This pending payment session expired automatically."
+      },
+      "appointmentBooked": {
+        "title": "Test Appointment #{{appointmentNumber}} Booked",
+        "body": "Scheduled {{testType}} on {{appointmentDate}}."
+      },
+      "appointmentRescheduled": {
+        "title": "Appointment #{{appointmentNumber}} Rescheduled",
+        "body": "New appointment time: {{appointmentDate}}."
+      },
+      "appointmentCancelled": {
+        "title": "Appointment #{{appointmentNumber}} Cancelled",
+        "body": "Your test appointment has been cancelled."
+      },
+      "appointmentReminder": {
+        "title": "24h Test Reminder (#{{appointmentNumber}})",
+        "body": "Reminder for your {{testType}} appointment at {{appointmentDate}}."
+      },
+      "appointmentNoShowFirst": {
+        "title": "Exam Absence Recorded #{{appointmentNumber}} (1st Time)",
+        "body": "You missed your {{testType}} exam — you can rebook once free of charge."
+      },
+      "appointmentNoShowSecond": {
+        "title": "Exam Absence Recorded #{{appointmentNumber}} (2nd Time)",
+        "body": "2nd absence for {{testType}} — rebooking requires paying new test fees. A 3rd absence cancels the application."
+      },
+      "appointmentNoShowCancelled": {
+        "title": "Application #{{applicationNumber}} Cancelled After 3 Absences",
+        "body": "Your license application was cancelled after a 3rd exam absence (#{{appointmentNumber}}). Please submit a new application from the beginning."
+      },
+      "testResultRecorded": {
+        "title": "Test Result #{{testNumber}}: {{resultLabel}}",
+        "body": "Result recorded for {{testType}}."
+      },
+      "licenseIssued": {
+        "title": "Driving License #{{licenseNumber}} Issued",
+        "body": "Your driving license is now active and visible in My Licenses."
+      },
+      "licenseDetained": {
+        "title": "License #{{licenseNumber}} Detained",
+        "body": "Detention #{{detentionNumber}} recorded with fine {{fineAmount}}."
+      },
+      "licenseReleased": {
+        "title": "License #{{licenseNumber}} Released",
+        "body": "Detention #{{detentionNumber}} has been released and driving privileges restored."
+      },
+      "licenseExpiringSoon": {
+        "title": "License #{{licenseNumber}} Expiring Soon",
+        "body": "Expires on {{expirationDate}} ({{daysRemaining}} days left). You can apply for renewal now."
+      },
+      "documentRejected": {
+        "title": "Document Needs Re-upload",
+        "body": "{{documentType}} was rejected: {{reason}}"
+      },
+      "securityTokenReuse": {
+        "title": "Security Alert: Session Revoked",
+        "body": "Suspicious session token reuse was detected and your active sessions were closed."
+      },
+      "securityPasswordChanged": {
+        "title": "Password Changed",
+        "body": "Your account password was updated successfully."
+      }
+    }
+  }
+}

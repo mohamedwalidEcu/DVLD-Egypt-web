@@ -1,0 +1,31 @@
+export const STATUS_TONES = Object.freeze({
+  active: 'success',
+  published: 'success',
+  completed: 'success',
+  accepted: 'success',
+  pass: 'success',
+  paid: 'success',
+  verified: 'success',
+
+  pending: 'warning',
+  pending_review: 'warning',
+  pending_payment: 'warning',
+  submitted: 'warning',
+  unverified: 'warning',
+
+  in_progress: 'info',
+  ready_for_issuance: 'info',
+  scheduled: 'info',
+
+  detained: 'danger',
+  rejected: 'danger',
+  failed: 'danger',
+  fail: 'danger',
+  expired: 'danger',
+  no_show: 'danger',
+  inactive: 'neutral',
+  draft: 'neutral',
+  unpublished: 'neutral',
+  cancelled: 'neutral',
+  refunded: 'neutral',
+});

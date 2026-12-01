@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <title>DVLD Egypt </title>
+
+  <!-- Preconnect & Load Bilingual Civic Typography (IBM Plex Sans Arabic, Inter, Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Zero-FOUC Theme & Direction Initialization -->
+  <script>
+    (function () {
+      try {
+        var lang = localStorage.getItem('dvld_lang');
+        var activeLang = lang === 'en' ? 'en' : 'ar';
+        document.documentElement.lang = activeLang;
+        document.documentElement.dir = activeLang === 'ar' ? 'rtl' : 'ltr';
+
+        var theme = localStorage.getItem('dvld_theme') || 'light';
+        var isDark =
+          theme === 'dark' ||
+          (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) { }
+    })();
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

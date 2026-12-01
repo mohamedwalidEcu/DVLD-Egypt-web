@@ -1,0 +1,22 @@
+{
+  "required": "This field is required",
+  "email": "Please enter a valid email address",
+  "minLength": "Must be at least {{min}} characters",
+  "maxLength": "Must not exceed {{max}} characters",
+  "passwordsMismatch": "Passwords do not match",
+  "nameLettersOnly": "Name must contain Arabic or English letters only (no digits or symbols)",
+  "NID_FORMAT_INVALID": "National ID must be exactly 14 digits",
+  "NID_CENTURY_INVALID": "National ID century digit is invalid (must start with 2 or 3)",
+  "NID_BIRTHDATE_INVALID": "Birth date encoded in the National ID is not a valid calendar date",
+  "NID_BIRTHDATE_FUTURE": "Birth date encoded in the National ID cannot be in the future",
+  "NID_GOVERNORATE_INVALID": "Governorate code encoded in the National ID is not recognized",
+  "PHONE_INVALID": "Invalid Egyptian mobile number (must be 11 digits starting with 010, 011, 012, or 015)",
+  "PASSWORD_MIN_8": "Password must be at least 8 characters",
+  "PASSWORD_STAFF_MIN_12": "Staff password must be at least 12 characters",
+  "PASSWORD_LETTER_DIGIT_REQUIRED": "Password must include at least one letter and one digit",
+  "PASSWORD_TOO_COMMON": "This password is too common; please choose a stronger one",
+  "PASSWORD_CONTAINS_IDENTIFIER": "Password must not contain your username or National ID",
+  "usernameFormat": "Username may only contain lowercase letters, numbers, dots, and underscores",
+  "roleCodeFormat": "Role code must start with a lowercase letter and use letters, digits, or underscores",
+  "selectAtLeastOneRole": "Please assign at least one role"
+}
