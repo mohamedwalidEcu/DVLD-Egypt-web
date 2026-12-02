@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
+import os from 'node:os';
 import path from 'node:path';
 import mongoose from 'mongoose';
 
@@ -48,6 +50,30 @@ function waitForTcp(port, timeoutMs = 15000) {
  * so Mongoose ACID transactions work deterministically in integration tests.
  */
 export async function startTestReplicaSet() {
+  if (process.env.MONGODB_TEST_RS_URI) {
+    const dbName = `dvld_test_${crypto.randomUUID().replace(/-/g, '')}`;
+    const isolatedUploadDir = path.join(os.tmpdir(), 'dvld-test-uploads', dbName);
+    fs.mkdirSync(isolatedUploadDir, { recursive: true });
+    process.env.UPLOAD_DIR = isolatedUploadDir;
+
+    const rsName = process.env.MONGODB_TEST_RS_NAME || 'rs0';
+    const rsUri = `${process.env.MONGODB_TEST_RS_URI}/${dbName}?replicaSet=${rsName}`;
+    await mongoose.connect(rsUri);
+
+    return {
+      uri: rsUri,
+      async stop() {
+        await mongoose.connection.dropDatabase().catch(() => {});
+        await mongoose.disconnect();
+        try {
+          fs.rmSync(isolatedUploadDir, { recursive: true, force: true });
+        } catch {
+          // Ignore temp cleanup issues
+        }
+      },
+    };
+  }
+
   const mongodBin = process.env.MONGOD_BIN || DEFAULT_MONGOD_PATH;
   const port = await getFreePort();
   const baseTmp = path.resolve(process.cwd(), '.tmp-mongo-test');
