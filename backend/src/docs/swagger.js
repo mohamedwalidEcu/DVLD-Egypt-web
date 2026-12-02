@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { load as parseYaml } from 'js-yaml';
 import swaggerUi from 'swagger-ui-express';
 
+const CURRENT_DIR = path.dirname(fileURLToPath(import.meta.url));
 let cachedSpec = null;
 
 /**
@@ -12,8 +14,8 @@ export function getOpenApiSpec() {
   if (cachedSpec) return cachedSpec;
 
   const candidates = [
-    path.resolve(import.meta.dirname, './openapi.yaml'),
-    path.resolve(import.meta.dirname, '../../../docs/api/openapi.yaml'),
+    path.resolve(CURRENT_DIR, './openapi.yaml'),
+    path.resolve(CURRENT_DIR, '../../../docs/api/openapi.yaml'),
   ];
 
   for (const filePath of candidates) {

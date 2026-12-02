@@ -38,7 +38,7 @@ export async function connectDatabase(uri = env.MONGODB_URI) {
   mongoose.set('strictQuery', true);
 
   await mongoose.connect(uri, {
-    serverSelectionTimeoutMS: 5000,
+    serverSelectionTimeoutMS: 15000,
   });
 
   isConnected = true;
@@ -67,9 +67,14 @@ export async function disconnectDatabase() {
 }
 
 export async function pingDatabase() {
-  if (mongoose.connection.readyState !== 1) {
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
     return false;
   }
-  await mongoose.connection.db.admin().ping();
-  return true;
+  try {
+    await mongoose.connection.db.command({ ping: 1 });
+    return true;
+  } catch (err) {
+    logger.warn({ err }, 'Database ping check failed');
+    return false;
+  }
 }

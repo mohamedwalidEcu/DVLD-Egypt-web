@@ -18,20 +18,25 @@ async function ensurePerson({ nationalId, name, nameEn, phone, email, city, line
   let person = await Person.findOne({ nationalId: parsedNid.normalized });
   if (!person) {
     const phoneParsed = normalizeEgyptianMobile(phone);
-    person = await createPerson({
-      nationalId: parsedNid.normalized,
-      name,
-      nameEn,
-      dateOfBirth: parsedNid.dateOfBirth,
-      gender: parsedNid.gender,
-      address: {
-        governorateCode: parsedNid.governorateCode,
-        city,
-        line,
-      },
-      phone: phoneParsed.e164,
-      email: email.toLowerCase(),
-    });
+    try {
+      person = await createPerson({
+        nationalId: parsedNid.normalized,
+        name,
+        nameEn,
+        dateOfBirth: parsedNid.dateOfBirth,
+        gender: parsedNid.gender,
+        address: {
+          governorateCode: parsedNid.governorateCode,
+          city,
+          line,
+        },
+        phone: phoneParsed.e164,
+        email: email.toLowerCase(),
+      });
+    } catch (err) {
+      if (err?.code !== 11000) throw err;
+      person = await Person.findOne({ nationalId: parsedNid.normalized });
+    }
   }
   return person;
 }
@@ -75,20 +80,24 @@ export async function seedDemoAccounts() {
     });
 
     const staffPassword = process.env.SEED_DEMO_STAFF_PASSWORD || 'DvldStaff#2026';
-    await User.create({
-      personId: staffPerson._id,
-      accountType: ACCOUNT_TYPES.STAFF,
-      username: staffUsername,
-      email: 'staff.demo@dvld.gov.eg',
-      passwordHash: await hashPassword(staffPassword),
-      roles: [branchManagerRole._id],
-      isActive: true,
-      security: {
-        tokenVersion: 1,
-        mustChangePassword: false,
-      },
-    });
-    logger.info({ username: staffUsername }, 'Seeded demo staff account');
+    try {
+      await User.create({
+        personId: staffPerson._id,
+        accountType: ACCOUNT_TYPES.STAFF,
+        username: staffUsername,
+        email: 'staff.demo@dvld.gov.eg',
+        passwordHash: await hashPassword(staffPassword),
+        roles: [branchManagerRole._id],
+        isActive: true,
+        security: {
+          tokenVersion: 1,
+          mustChangePassword: false,
+        },
+      });
+      logger.info({ username: staffUsername }, 'Seeded demo staff account');
+    } catch (err) {
+      if (err?.code !== 11000) throw err;
+    }
   }
 
   // 3. Ensure Demo Citizen account (matches README demo National ID 30106150101215)
@@ -110,18 +119,22 @@ export async function seedDemoAccounts() {
     });
 
     const citizenPassword = process.env.SEED_DEMO_CITIZEN_PASSWORD || 'DvldCitizen#2026';
-    await User.create({
-      personId: citizenPerson._id,
-      accountType: ACCOUNT_TYPES.CITIZEN,
-      email: citizenEmail,
-      passwordHash: await hashPassword(citizenPassword),
-      isActive: true,
-      security: {
-        tokenVersion: 1,
-        mustChangePassword: false,
-      },
-    });
-    logger.info({ email: citizenEmail }, 'Seeded demo citizen account');
+    try {
+      await User.create({
+        personId: citizenPerson._id,
+        accountType: ACCOUNT_TYPES.CITIZEN,
+        email: citizenEmail,
+        passwordHash: await hashPassword(citizenPassword),
+        isActive: true,
+        security: {
+          tokenVersion: 1,
+          mustChangePassword: false,
+        },
+      });
+      logger.info({ email: citizenEmail }, 'Seeded demo citizen account');
+    } catch (err) {
+      if (err?.code !== 11000) throw err;
+    }
   }
 }
 

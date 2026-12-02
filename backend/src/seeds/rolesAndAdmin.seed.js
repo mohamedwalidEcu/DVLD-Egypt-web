@@ -219,36 +219,46 @@ export async function seedInitialAdmin() {
 
   let person = await Person.findOne({ nationalId: parsedNid.normalized });
   if (!person) {
-    person = await createPerson({
-      nationalId: parsedNid.normalized,
-      name: { first: 'مدير', second: 'النظام', third: 'الرئيسي', last: 'للإدارة' },
-      nameEn: { first: 'System', second: 'Root', third: 'Admin', last: 'Account' },
-      dateOfBirth: parsedNid.dateOfBirth,
-      gender: parsedNid.gender,
-      address: {
-        governorateCode: parsedNid.governorateCode,
-        city: 'القاهرة',
-        line: 'مقر إدارة ترخيص السواقين والمركبات',
-      },
-      phone: phoneParsed.e164,
-      email,
-    });
+    try {
+      person = await createPerson({
+        nationalId: parsedNid.normalized,
+        name: { first: 'مدير', second: 'النظام', third: 'الرئيسي', last: 'للإدارة' },
+        nameEn: { first: 'System', second: 'Root', third: 'Admin', last: 'Account' },
+        dateOfBirth: parsedNid.dateOfBirth,
+        gender: parsedNid.gender,
+        address: {
+          governorateCode: parsedNid.governorateCode,
+          city: 'القاهرة',
+          line: 'مقر إدارة ترخيص السواقين والمركبات',
+        },
+        phone: phoneParsed.e164,
+        email,
+      });
+    } catch (err) {
+      if (err?.code !== 11000) throw err;
+      person = await Person.findOne({ nationalId: parsedNid.normalized });
+    }
   }
 
   const passwordHash = await hashPassword(password);
-  await User.create({
-    personId: person._id,
-    accountType: ACCOUNT_TYPES.STAFF,
-    username,
-    email,
-    passwordHash,
-    roles: [adminRole._id],
-    isActive: true,
-    security: {
-      tokenVersion: 1,
-      mustChangePassword: true,
-    },
-  });
-
-  logger.info({ username }, 'Seeded initial system_admin staff account');
+  try {
+    await User.create({
+      personId: person._id,
+      accountType: ACCOUNT_TYPES.STAFF,
+      username,
+      email,
+      passwordHash,
+      roles: [adminRole._id],
+      isActive: true,
+      security: {
+        tokenVersion: 1,
+        mustChangePassword: true,
+      },
+    });
+    logger.info({ username }, 'Seeded initial system_admin staff account');
+  } catch (err) {
+    if (err?.code !== 11000) {
+      throw err;
+    }
+  }
 }

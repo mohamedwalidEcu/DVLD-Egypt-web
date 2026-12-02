@@ -2,10 +2,15 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import mongoose from 'mongoose';
 import pinoHttp from 'pino-http';
 import { corsOptions } from './config/cors.js';
+import { connectDatabase } from './config/database.js';
+import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { mountSwaggerDocs } from './docs/swagger.js';
+import { seedDemoAccounts } from './seeds/demoAccounts.seed.js';
+import { runPhase1Seeds } from './seeds/index.js';
 import { applicationsRoutes } from './modules/applications/applications.routes.js';
 import { auditRoutes } from './modules/audit/audit.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
@@ -63,7 +68,18 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }));
   app.use(sanitizeMiddleware);
 
-  // Root-level Health & Interactive Swagger UI
+  // Root status & Health + Interactive Swagger UI
+  app.get('/', (_req, res) =>
+    res.status(200).json({
+      success: true,
+      data: {
+        service: 'DVLD Egypt REST API',
+        health: '/api/health',
+        docs: '/api/docs',
+        apiBase: '/api/v1',
+      },
+    })
+  );
   app.get('/api/health', handleHealthCheck);
   mountSwaggerDocs(app);
 
@@ -92,4 +108,49 @@ export function createApp() {
   app.use(errorHandler);
 
   return app;
+}
+
+let serverlessApp = null;
+let bootstrapPromise = null;
+
+async function ensureServerlessReady() {
+  if (!bootstrapPromise) {
+    bootstrapPromise = (async () => {
+      await connectDatabase();
+      await runPhase1Seeds();
+      if (env.SEED_DEMO_ACCOUNTS === 'true') {
+        await seedDemoAccounts();
+      }
+    })().catch((err) => {
+      bootstrapPromise = null;
+      throw err;
+    });
+  } else if (mongoose.connection.readyState !== 1) {
+    await connectDatabase();
+  }
+  return bootstrapPromise;
+}
+
+/**
+ * Default Vercel Serverless / Express handler with lazy DB connection and idempotent seeding.
+ */
+export default async function vercelHandler(req, res) {
+  if (!serverlessApp) {
+    serverlessApp = createApp();
+  }
+  try {
+    await ensureServerlessReady();
+  } catch (err) {
+    logger.error({ err }, 'Serverless initialization failed');
+    if (!req.url?.startsWith('/api/health') && !req.url?.startsWith('/api/v1/health')) {
+      return res.status(503).json({
+        success: false,
+        error: {
+          code: 'SERVICE_UNAVAILABLE',
+          message: 'Database connection is currently unavailable',
+        },
+      });
+    }
+  }
+  return serverlessApp(req, res);
 }
