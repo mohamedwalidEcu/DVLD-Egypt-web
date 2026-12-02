@@ -15,7 +15,7 @@
     "db:reset-demo": "node src/seeds/resetDemo.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint src tests"
+    "lint": "eslint src tests api"
   },
   "dependencies": {
     "argon2": "^0.41.1",

@@ -7,6 +7,9 @@ import { env } from '../../config/env.js';
 const BACKEND_ROOT = path.resolve(import.meta.dirname, '../../../');
 
 function resolveBaseDir() {
+  if (process.env.VERCEL && !process.env.UPLOAD_DIR) {
+    return '/tmp/dvld-storage';
+  }
   const configured = process.env.UPLOAD_DIR || env.UPLOAD_DIR;
   return path.isAbsolute(configured) ? configured : path.resolve(BACKEND_ROOT, configured);
 }

@@ -52,7 +52,7 @@ export function loadEnv(overrides = {}) {
         parsed.data.CLOUDINARY_API_SECRET
     ),
     corsOriginsList: parsed.data.CORS_ORIGINS.split(',')
-      .map((origin) => origin.trim())
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
       .filter(Boolean),
   });
 }
