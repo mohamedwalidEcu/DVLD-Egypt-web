@@ -18,6 +18,12 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   UPLOAD_DIR: z.string().default('./storage'),
+  COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']).optional(),
+  SEED_DEMO_ACCOUNTS: z.enum(['true', 'false']).optional(),
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional(),
+  CLOUDINARY_FOLDER: z.string().default('dvld-egypt'),
   SEED_ADMIN_NATIONAL_ID: z.string().optional(),
   SEED_ADMIN_USERNAME: z.string().optional(),
   SEED_ADMIN_PASSWORD: z.string().optional(),
@@ -40,6 +46,11 @@ export function loadEnv(overrides = {}) {
 
   return Object.freeze({
     ...parsed.data,
+    isCloudinaryEnabled: Boolean(
+      parsed.data.CLOUDINARY_CLOUD_NAME &&
+        parsed.data.CLOUDINARY_API_KEY &&
+        parsed.data.CLOUDINARY_API_SECRET
+    ),
     corsOriginsList: parsed.data.CORS_ORIGINS.split(',')
       .map((origin) => origin.trim())
       .filter(Boolean),

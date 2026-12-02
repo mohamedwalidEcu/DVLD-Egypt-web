@@ -14,7 +14,7 @@ import {
 
 const router = express.Router();
 
-router.get('/health', async (_req, res) => {
+export async function handleHealthCheck(_req, res) {
   const dbOk = await pingDatabase().catch(() => false);
   const status = dbOk ? 200 : 503;
   return res.status(status).json({
@@ -25,7 +25,9 @@ router.get('/health', async (_req, res) => {
       timestamp: new Date().toISOString(),
     },
   });
-});
+}
+
+router.get('/health', handleHealthCheck);
 
 router.get('/public/governorates', (_req, res) => {
   const items = Object.entries(EGYPTIAN_GOVERNORATES).map(([code, name]) => ({

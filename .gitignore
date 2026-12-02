@@ -16,8 +16,10 @@ coverage/
 .tmp-mongo-test/
 test-results/
 playwright-report/
-backend/tests/e2e/
-frontend/tests/e2e/
+frontend/.env.e2e
+docs/reference/DVLD-Project-1-Requirements-v1.pdf
+docs/reference/original-erd.webp
+docs/reference/requirements-extracted-text.txt
 
 # Logs & runtime storage
 logs/

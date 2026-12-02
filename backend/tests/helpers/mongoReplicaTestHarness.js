@@ -4,7 +4,10 @@ import net from 'node:net';
 import path from 'node:path';
 import mongoose from 'mongoose';
 
-const DEFAULT_MONGOD_PATH = 'C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongod.exe';
+const DEFAULT_MONGOD_PATH =
+  process.platform === 'win32'
+    ? 'C:\\Program Files\\MongoDB\\Server\\8.3\\bin\\mongod.exe'
+    : 'mongod';
 
 function getFreePort() {
   return new Promise((resolve, reject) => {

@@ -8,6 +8,12 @@ import {
 import { AppError } from '../../shared/errors/AppError.js';
 import { ERROR_CODES } from '../../shared/errors/errorCodes.js';
 import {
+  createCloudinaryReadStream,
+  isCloudinaryConfigured,
+  putCloudinaryBuffer,
+  removeCloudinaryFile,
+} from '../../shared/storage/cloudinary.storage.js';
+import {
   createFileReadStream,
   fileExists,
   putFileBuffer,
@@ -50,13 +56,27 @@ export async function storeUploadedFile(
   }
 
   const sha256 = crypto.createHash('sha256').update(finalBuffer).digest('hex');
-  const storageKey = await putFileBuffer(finalBuffer, finalExt);
+  const useCloudinary = isCloudinaryConfigured();
+  let storageProvider = 'local';
+  let storageKey;
+  let externalUrl = null;
+
+  if (useCloudinary) {
+    const uploaded = await putCloudinaryBuffer(finalBuffer, finalMime, finalExt);
+    storageProvider = 'cloudinary';
+    storageKey = uploaded.storageKey;
+    externalUrl = uploaded.externalUrl;
+  } else {
+    storageKey = await putFileBuffer(finalBuffer, finalExt);
+  }
 
   try {
     const [created] = await FileRecord.create(
       [
         {
+          storageProvider,
           storageKey,
+          externalUrl,
           originalName: verifiedFile.originalName.slice(0, 255),
           mimeType: finalMime,
           sizeBytes: finalBuffer.length,
@@ -73,7 +93,11 @@ export async function storeUploadedFile(
     );
     return created;
   } catch (err) {
-    await removeStoredFile(storageKey);
+    if (storageProvider === 'cloudinary') {
+      await removeCloudinaryFile(storageKey);
+    } else {
+      await removeStoredFile(storageKey);
+    }
     throw err;
   }
 }
@@ -107,6 +131,17 @@ export async function getAuthorizedFileStream(fileId, auth) {
         throw new AppError(403, ERROR_CODES.FORBIDDEN, 'Insufficient permissions to view this file');
       }
     }
+  }
+
+  if (fileDoc.storageProvider === 'cloudinary' && fileDoc.externalUrl) {
+    const cloudStream = await createCloudinaryReadStream(fileDoc.externalUrl);
+    if (!cloudStream) {
+      throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Stored binary missing');
+    }
+    return {
+      fileDoc,
+      stream: cloudStream,
+    };
   }
 
   const exists = await fileExists(fileDoc.storageKey);

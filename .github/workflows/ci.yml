@@ -1,0 +1,74 @@
+name: DVLD CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-check:
+    name: Backend Lint & Automated Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Setup MongoDB Binary for Replica Set Integration Tests
+        uses: supercharge/mongodb-github-action@1.12.0
+        with:
+          mongodb-version: "8.0"
+
+      - name: Install Backend Dependencies
+        run: npm ci
+
+      - name: Run Backend ESLint
+        run: npm run lint
+
+      - name: Run Backend Unit & Integration Tests
+        env:
+          NODE_ENV: test
+          JWT_ACCESS_SECRET: ci_test_jwt_access_secret_minimum_32_characters_long
+          MONGODB_URI: mongodb://127.0.0.1:27017/dvld_ci_placeholder
+        run: npm test
+
+  frontend-check:
+    name: Frontend Lint, Tests & Production Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        run: npm ci
+
+      - name: Run Frontend ESLint
+        run: npm run lint
+
+      - name: Run Frontend Unit Tests
+        run: npm test
+
+      - name: Build Frontend Production Bundle
+        env:
+          VITE_API_BASE_URL: https://api.example.com/api/v1
+        run: npm run build

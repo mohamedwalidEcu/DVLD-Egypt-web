@@ -123,10 +123,14 @@ function buildAuthUserPayload(user, person) {
 }
 
 export function getCookieOptions(accountType, expiresAt) {
+  const isProdOrStaging = env.NODE_ENV === 'production' || env.NODE_ENV === 'staging';
+  const sameSite = env.COOKIE_SAME_SITE || (isProdOrStaging ? 'none' : 'strict');
+  const secure = isProdOrStaging || sameSite === 'none';
+
   return {
     httpOnly: true,
-    secure: env.NODE_ENV === 'production' || env.NODE_ENV === 'staging',
-    sameSite: 'strict',
+    secure,
+    sameSite,
     path: '/api/v1/auth',
     expires: expiresAt,
     cookieName: REFRESH_COOKIE_NAMES[accountType],

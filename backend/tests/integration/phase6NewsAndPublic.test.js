@@ -125,4 +125,19 @@ describe('Phase 6 Integration: Bilingual News CMS, Sanitization & Public Access 
     const publicAfterDel = await request(app).get(`/api/v1/public/news/${slug}`);
     expect(publicAfterDel.status).toBe(404);
   });
+
+  it('serves active /api/health endpoint and interactive OpenAPI Swagger docs', async () => {
+    const healthRes = await request(app).get('/api/health');
+    expect(healthRes.status).toBe(200);
+    expect(healthRes.body.success).toBe(true);
+    expect(healthRes.body.data.status).toBe('ok');
+
+    const docsJsonRes = await request(app).get('/api/docs.json');
+    expect(docsJsonRes.status).toBe(200);
+    expect(docsJsonRes.body.openapi).toBe('3.0.3');
+
+    const swaggerUiRes = await request(app).get('/api/docs/');
+    expect(swaggerUiRes.status).toBe(200);
+    expect(swaggerUiRes.text).toContain('Swagger');
+  });
 });

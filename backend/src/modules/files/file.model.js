@@ -3,10 +3,19 @@ import { FILE_PURPOSES } from '../../config/constants.js';
 import { auditPlugin } from '../../shared/database/auditPlugin.js';
 
 const fileSchema = new mongoose.Schema({
+  storageProvider: {
+    type: String,
+    enum: ['local', 'cloudinary'],
+    default: 'local',
+  },
   storageKey: {
     type: String,
     required: true,
     trim: true,
+  },
+  externalUrl: {
+    type: String,
+    default: null,
   },
   originalName: {
     type: String,
