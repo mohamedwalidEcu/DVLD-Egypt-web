@@ -178,21 +178,27 @@ export const DEFAULT_ROLE_DEFINITIONS = [
 ];
 
 export async function seedRoles() {
-  for (const def of DEFAULT_ROLE_DEFINITIONS) {
-    await Role.updateOne(
-      { code: def.code },
-      {
-        $setOnInsert: {
-          code: def.code,
-          name: def.name,
-          description: def.description,
-          permissions: def.permissions,
-          isSystem: def.isSystem,
-        },
-      },
-      { upsert: true }
-    );
+  if ((await Role.countDocuments()) >= DEFAULT_ROLE_DEFINITIONS.length) {
+    return;
   }
+  await Role.bulkWrite(
+    DEFAULT_ROLE_DEFINITIONS.map((def) => ({
+      updateOne: {
+        filter: { code: def.code },
+        update: {
+          $setOnInsert: {
+            code: def.code,
+            name: def.name,
+            description: def.description,
+            permissions: def.permissions,
+            isSystem: def.isSystem,
+          },
+        },
+        upsert: true,
+      },
+    })),
+    { ordered: false }
+  );
 }
 
 export async function seedInitialAdmin() {

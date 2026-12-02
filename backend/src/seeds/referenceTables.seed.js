@@ -320,17 +320,25 @@ const SETTINGS_SEED = [
   },
 ];
 
+async function upsertMissingCollection(Model, items, keyField) {
+  if ((await Model.countDocuments()) >= items.length) {
+    return;
+  }
+  await Model.bulkWrite(
+    items.map((item) => ({
+      updateOne: {
+        filter: { [keyField]: item[keyField] },
+        update: { $setOnInsert: item },
+        upsert: true,
+      },
+    })),
+    { ordered: false }
+  );
+}
+
 export async function seedReferenceTables() {
-  for (const item of LICENSE_CLASSES_SEED) {
-    await LicenseClass.updateOne({ code: item.code }, { $setOnInsert: item }, { upsert: true });
-  }
-  for (const item of TEST_TYPES_SEED) {
-    await TestType.updateOne({ code: item.code }, { $setOnInsert: item }, { upsert: true });
-  }
-  for (const item of APPLICATION_TYPES_SEED) {
-    await ApplicationType.updateOne({ code: item.code }, { $setOnInsert: item }, { upsert: true });
-  }
-  for (const item of SETTINGS_SEED) {
-    await Setting.updateOne({ key: item.key }, { $setOnInsert: item }, { upsert: true });
-  }
+  await upsertMissingCollection(LicenseClass, LICENSE_CLASSES_SEED, 'code');
+  await upsertMissingCollection(TestType, TEST_TYPES_SEED, 'code');
+  await upsertMissingCollection(ApplicationType, APPLICATION_TYPES_SEED, 'code');
+  await upsertMissingCollection(Setting, SETTINGS_SEED, 'key');
 }

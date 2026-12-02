@@ -46,23 +46,23 @@ async function ensurePerson({ nationalId, name, nameEn, phone, email, city, line
  * (system_admin, operational branch staff, and citizen) with zero transactional records.
  */
 export async function seedDemoAccounts() {
+  const adminUsername = (process.env.SEED_ADMIN_USERNAME || 'admin').toLowerCase();
+  const staffUsername = 'staff_demo';
+  const citizenEmail = 'citizen.demo@dvld.gov.eg';
+
+  const [adminUser, existingStaff, existingCitizen] = await Promise.all([
+    User.findOne({ accountType: ACCOUNT_TYPES.STAFF, username: adminUsername }),
+    User.findOne({ accountType: ACCOUNT_TYPES.STAFF, username: staffUsername }).lean(),
+    User.findOne({ accountType: ACCOUNT_TYPES.CITIZEN, email: citizenEmail }).lean(),
+  ]);
+
   // 1. Ensure seeded system_admin does not block evaluator login on mustChangePassword
-  const adminUser = await User.findOne({
-    accountType: ACCOUNT_TYPES.STAFF,
-    username: (process.env.SEED_ADMIN_USERNAME || 'admin').toLowerCase(),
-  });
   if (adminUser && adminUser.security?.mustChangePassword) {
     adminUser.security.mustChangePassword = false;
     await adminUser.save();
   }
 
   // 2. Ensure Demo Operations Staff account (branch_manager role covers all workflows)
-  const staffUsername = 'staff_demo';
-  const existingStaff = await User.findOne({
-    accountType: ACCOUNT_TYPES.STAFF,
-    username: staffUsername,
-  });
-
   if (!existingStaff) {
     const branchManagerRole = await Role.findOne({ code: 'branch_manager' }).lean();
     if (!branchManagerRole) {
@@ -101,12 +101,6 @@ export async function seedDemoAccounts() {
   }
 
   // 3. Ensure Demo Citizen account (matches README demo National ID 30106150101215)
-  const citizenEmail = 'citizen.demo@dvld.gov.eg';
-  const existingCitizen = await User.findOne({
-    accountType: ACCOUNT_TYPES.CITIZEN,
-    email: citizenEmail,
-  });
-
   if (!existingCitizen) {
     const citizenPerson = await ensurePerson({
       nationalId: '30106150101215',

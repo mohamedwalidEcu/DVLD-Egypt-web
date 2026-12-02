@@ -1,19 +1,36 @@
 import { useEffect } from 'react';
 import { refreshAccessToken } from '../../lib/api/httpClient.js';
-import { useAuthStore } from '../../stores/auth.store.js';
+import { readSessionHint, useAuthStore } from '../../stores/auth.store.js';
+
+function isProtectedPath(pathname) {
+  if (pathname.startsWith('/portal')) return true;
+  if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')) return true;
+  return false;
+}
 
 /**
  * Restores an existing session silently on app mount using the httpOnly refresh cookie
- * without ever persisting access tokens to browser storage.
+ * without blocking public routes on a full-screen auth spinner.
  */
 export function AuthProvider({ children }) {
   const isBootstrapping = useAuthStore((s) => s.isBootstrapping);
 
   useEffect(() => {
-    const isAdminPath = window.location.pathname.startsWith('/admin');
-    const hint = isAdminPath ? 'staff' : 'citizen';
+    const pathname = window.location.pathname;
+    const protectedRoute = isProtectedPath(pathname);
+    const sessionHint = readSessionHint();
+    const isAdminPath = pathname.startsWith('/admin');
+    const audienceHint = isAdminPath ? 'staff' : sessionHint || 'citizen';
 
-    refreshAccessToken(hint).finally(() => {
+    if (!protectedRoute) {
+      useAuthStore.getState().setBootstrappingDone();
+      if (sessionHint) {
+        refreshAccessToken(audienceHint);
+      }
+      return;
+    }
+
+    refreshAccessToken(audienceHint).finally(() => {
       useAuthStore.getState().setBootstrappingDone();
     });
   }, []);

@@ -26,11 +26,17 @@ const COUNTRIES_SEED = [
 ];
 
 export async function seedCountries() {
-  for (const country of COUNTRIES_SEED) {
-    await Country.updateOne(
-      { code: country.code },
-      { $setOnInsert: { ...country, isActive: true } },
-      { upsert: true }
-    );
+  if ((await Country.countDocuments()) >= COUNTRIES_SEED.length) {
+    return;
   }
+  await Country.bulkWrite(
+    COUNTRIES_SEED.map((country) => ({
+      updateOne: {
+        filter: { code: country.code },
+        update: { $setOnInsert: { ...country, isActive: true } },
+        upsert: true,
+      },
+    })),
+    { ordered: false }
+  );
 }
