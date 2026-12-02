@@ -6,14 +6,12 @@ A bilingual (**Arabic RTL default** / **English LTR**), full-stack digital gover
 
 ## Live Production URLs
 
-> Update the live cloud URLs below right after completing deployment:
-
 | Component | Environment | URL |
 |---|---|---|
-| **Frontend Web App (HTTPS)** | Production | `https://<your-frontend-domain>.vercel.app` *(Update after deployment)* |
-| **Backend REST API (HTTPS)** | Production | `https://<your-backend-domain>.onrender.com/api/v1` *(Update after deployment)* |
-| **Health Check Endpoint** | Production | `https://<your-backend-domain>.onrender.com/api/health` |
-| **Interactive Swagger UI** | Production | `https://<your-backend-domain>.onrender.com/api/docs` (spec: [`docs/api/openapi.yaml`](./docs/api/openapi.yaml)) |
+| **Frontend Web App (HTTPS)** | Production (Vercel) | [https://dvld-egypt-web.vercel.app](https://dvld-egypt-web.vercel.app) |
+| **Backend REST API (HTTPS)** | Production (Vercel) | [https://dvld-egypt-api.vercel.app/api/v1](https://dvld-egypt-api.vercel.app/api/v1) |
+| **Health Check Endpoint** | Production (Vercel) | [https://dvld-egypt-api.vercel.app/api/health](https://dvld-egypt-api.vercel.app/api/health) |
+| **Interactive Swagger UI** | Production (Vercel) | [https://dvld-egypt-api.vercel.app/api/docs](https://dvld-egypt-api.vercel.app/api/docs) (spec: [`docs/api/openapi.yaml`](./docs/api/openapi.yaml)) |
 
 ---
 

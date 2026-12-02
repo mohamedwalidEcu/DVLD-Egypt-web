@@ -9,10 +9,10 @@ info:
     payments, detentions, international permits, bilingual News CMS, and analytics dashboards.
 
 servers:
+  - url: https://dvld-egypt-api.vercel.app/api/v1
+    description: Production Cloud API (Vercel)
   - url: http://localhost:5000/api/v1
     description: Local Development API (v1)
-  - url: https://your-backend-domain.onrender.com/api/v1
-    description: Production Cloud API (update URL after deployment)
 
 tags:
   - name: Health & Public
