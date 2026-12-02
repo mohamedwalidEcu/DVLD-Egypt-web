@@ -1,6 +1,6 @@
 # Architecture Review, Quality Audit & Approved Decisions
 
-> **Role:** Independent Senior Principal Architect audit of the DVLD Web Application architecture, incorporating all stakeholder approvals, clarifications, and the **JavaScript (ES Modules + JSX)** stack decision.
+> **Role:** Principal architecture audit and design decisions record for the DVLD Web Application (`JavaScript ES Modules + React JSX`).
 
 ---
 

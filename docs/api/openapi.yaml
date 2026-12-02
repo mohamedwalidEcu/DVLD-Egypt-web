@@ -1,0 +1,1268 @@
+openapi: 3.0.3
+info:
+  title: DVLD Egypt — Driving & Vehicle License Department API
+  version: 1.0.0
+  description: >
+    RESTful API for the Egyptian Driving & Vehicle License Department (DVLD) Web Platform.
+    Supports dual-audience JWT authentication (citizen & staff), 7 driving license services,
+    sequential testing with FIFO auto-assignment and 3-strike absence enforcement, integer EGP
+    payments, detentions, international permits, bilingual News CMS, and analytics dashboards.
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local Development API (v1)
+  - url: https://your-backend-domain.onrender.com/api/v1
+    description: Production Cloud API (update URL after deployment)
+
+tags:
+  - name: Health & Public
+    description: System health probes and unauthenticated public catalogs & news
+  - name: Auth
+    description: Dual-audience login, citizen registration, token refresh rotation, password lifecycle
+  - name: Citizen Portal (/me)
+    description: Self-service endpoints strictly scoped to the authenticated citizen
+  - name: People & Documents
+    description: Staff citizen registry lookup, physical identity verification, and document review
+  - name: Applications
+    description: Counter intake, application queues, eligibility/issuance checks, approve/reject/cancel
+  - name: Testing & Slots
+    description: Time slots, appointments, FIFO auto-assignment, examiner grading, no-shows
+  - name: Payments
+    description: Cash fee collection, payment records, and manager refunds
+  - name: Licensing & Detentions
+    description: License issuance, renewal, replacement, detentions, releases, international permits, drivers
+  - name: News CMS
+    description: Bilingual homepage news authoring, cover upload, publish/unpublish
+  - name: Admin & Configuration
+    description: Users, RBAC roles/permissions, fees, settings, dashboard KPIs, audit logs
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived JWT Access Token (aud = citizen | staff)
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+      description: MongoDB ObjectId
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    LocalizedText:
+      type: object
+      properties:
+        ar:
+          type: string
+        en:
+          type: string
+    SuccessEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+    PaginatedEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            type: object
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            limit:
+              type: integer
+            total:
+              type: integer
+    ErrorEnvelope:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object
+  responses:
+    OkSuccess:
+      description: Request succeeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessEnvelope'
+    OkPaginated:
+      description: Paginated list returned
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PaginatedEnvelope'
+    CreatedSuccess:
+      description: Resource created
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessEnvelope'
+    ErrorResponse:
+      description: Domain, validation, auth, or conflict error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+
+paths:
+  /health:
+    get:
+      tags: [Health & Public]
+      summary: Backend and MongoDB health readiness probe (also available at /api/health)
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+        '503':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /public/governorates:
+    get:
+      tags: [Health & Public]
+      summary: List Egyptian governorates catalog
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /public/countries:
+    get:
+      tags: [Health & Public]
+      summary: List active countries catalog
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /public/services:
+    get:
+      tags: [Health & Public]
+      summary: List active licensing service types and official EGP fees
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /public/license-classes:
+    get:
+      tags: [Health & Public]
+      summary: List all 7 Egyptian driving license classes with minimum ages & fees
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /public/test-types:
+    get:
+      tags: [Health & Public]
+      summary: List test types (VISION, WRITTEN, PRACTICAL) and fee schedules
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /public/news:
+    get:
+      tags: [Health & Public]
+      summary: List published bilingual department news articles
+      responses:
+        '200':
+          $ref: '#/components/responses/OkPaginated'
+
+  /public/news/{slugOrId}:
+    get:
+      tags: [Health & Public]
+      summary: Get single published news article by slug or ID
+      parameters:
+        - name: slugOrId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+        '404':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /public/files/{id}:
+    get:
+      tags: [Health & Public]
+      summary: Stream public image asset (e.g. news cover image)
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Binary image stream
+
+  /files/{id}:
+    get:
+      tags: [People & Documents]
+      security:
+        - bearerAuth: []
+      summary: Stream private uploaded document/photo to authorized owner or staff
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        '200':
+          description: Binary document or image stream
+        '403':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /auth/citizen/register:
+    post:
+      tags: [Auth]
+      summary: Register a new citizen account with 14-digit National ID & mobile
+      responses:
+        '201':
+          $ref: '#/components/responses/CreatedSuccess'
+        '409':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /auth/citizen/login:
+    post:
+      tags: [Auth]
+      summary: Citizen login (issues citizen JWT + HTTP-only refresh cookie)
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /auth/staff/login:
+    post:
+      tags: [Auth]
+      summary: Staff login (issues staff JWT + HTTP-only refresh cookie)
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+        '401':
+          $ref: '#/components/responses/ErrorResponse'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate HTTP-only refresh token and issue new short-lived access token
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke current refresh token session
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /auth/logout-all:
+    post:
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      summary: Revoke all refresh token sessions across all devices
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      summary: Retrieve authenticated user, role permissions, and person identity summary
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /auth/me/preferences:
+    patch:
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      summary: Persist user language (ar/en) and theme (light/dark/system) preferences
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /auth/password/change:
+    post:
+      tags: [Auth]
+      security:
+        - bearerAuth: []
+      summary: Change current user password and clear mustChangePassword flag
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /auth/password/forgot:
+    post:
+      tags: [Auth]
+      summary: Initiate citizen password reset flow
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /auth/password/reset:
+    post:
+      tags: [Auth]
+      summary: Reset citizen password with issued reset token
+      responses:
+        '200':
+          $ref: '#/components/responses/OkSuccess'
+
+  /me/overview:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Get citizen portal KPI summary & active alerts
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/profile:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Get authenticated citizen profile details
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    patch:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Update citizen address, phone, email, or 4-part Latin name (nameEn)
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/profile/photo:
+    put:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Upload/replace citizen personal photo (multipart/form-data)
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/documents:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: List citizen's uploaded verification documents
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    post:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Upload national ID copy or training certificate (multipart/form-data)
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /me/documents/{id}:
+    delete:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Delete an unreviewed uploaded document
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/eligibility:
+    post:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Pre-check eligibility and calculate EGP fee breakdown before applying
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/applications:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: List authenticated citizen's applications
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Submit a licensing application and generate EGP payment invoice
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /me/applications/{id}:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Get application details, status history, test progress, and active no-show strikes
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/applications/{id}/cancel:
+    post:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Cancel citizen's unpaid or submitted application
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/payments:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: List citizen's EGP payments & invoices
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Create pending online payment (e.g. license issuance fee)
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /me/payments/{id}:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: View payment invoice & receipt details
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/payments/{id}/simulate:
+    post:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Settle simulated online EGP payment and advance application/appointment state atomically
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/available-slots:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: List open citizen self-bookable test slots respecting minLeadHours and capacity
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/test-appointments:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: List citizen's test appointments ordered newest to oldest
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Self-book an eligible test slot (or free 1st no-show rebook)
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /me/test-appointments/retake:
+    post:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Book a retake slot and create combined RETAKE_TEST invoice
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /me/test-appointments/{id}/reschedule:
+    patch:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Reschedule an appointment within the allowed cutoff window
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/test-appointments/{id}/cancel:
+    post:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Cancel an unpaid self-booked appointment
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/licenses:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: List citizen's local driving licenses
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/licenses/{id}:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: View specific local driving license card details
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/detentions:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: List citizen's license detention history
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/international-licenses:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: List citizen's issued International Driving Permits
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/notifications:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: List citizen in-app notifications
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+
+  /me/notifications/unread-count:
+    get:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Count unread notifications for header bell badge
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/notifications/{id}/read:
+    patch:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Mark a single notification as read
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /me/notifications/read-all:
+    post:
+      tags: [Citizen Portal (/me)]
+      security: [{ bearerAuth: [] }]
+      summary: Mark all notifications as read
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /people:
+    get:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Search & paginate people registry
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Create a new person record at counter
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /people/lookup:
+    get:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Lookup person by exact 14-digit Egyptian National ID
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /people/{id}:
+    get:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Get Person 360 profile, applications, licenses, and documents
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    patch:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Update person details
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    delete:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Soft-archive person record
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /people/{id}/identity:
+    patch:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Update sensitive identity fields
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /people/{id}/verify-identity:
+    post:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Confirm physical National ID verification
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /people/{id}/photo:
+    put:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Upload person photo by staff
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /documents:
+    get:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: List documents queued for review
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Upload document for an applicant at counter
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /documents/{id}/accept:
+    post:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Accept document (triggers FIFO slot assignment if waiting)
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /documents/{id}/reject:
+    post:
+      tags: [People & Documents]
+      security: [{ bearerAuth: [] }]
+      summary: Reject document with mandatory reason
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /applications:
+    get:
+      tags: [Applications]
+      security: [{ bearerAuth: [] }]
+      summary: Filter & paginate all applications across channels and statuses
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [Applications]
+      security: [{ bearerAuth: [] }]
+      summary: Submit counter walk-in application (optional immediate cash collection)
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /applications/{id}:
+    get:
+      tags: [Applications]
+      security: [{ bearerAuth: [] }]
+      summary: Inspect full application details, documents, test progress & checklist
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /applications/{id}/issuance-check:
+    get:
+      tags: [Applications]
+      security: [{ bearerAuth: [] }]
+      summary: Evaluate all server-side license issuance prerequisites
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /applications/{id}/approve:
+    post:
+      tags: [Applications]
+      security: [{ bearerAuth: [] }]
+      summary: Approve submitted application -> in_progress (triggers FIFO slot auto-assignment)
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /applications/{id}/reject:
+    post:
+      tags: [Applications]
+      security: [{ bearerAuth: [] }]
+      summary: Reject application with mandatory reason and release open slot seats
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /applications/{id}/cancel:
+    post:
+      tags: [Applications]
+      security: [{ bearerAuth: [] }]
+      summary: Cancel application by staff
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /payments:
+    get:
+      tags: [Payments]
+      security: [{ bearerAuth: [] }]
+      summary: List all payments across citizens and channels
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+
+  /payments/{id}:
+    get:
+      tags: [Payments]
+      security: [{ bearerAuth: [] }]
+      summary: Get payment record details
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /payments/cash:
+    post:
+      tags: [Payments]
+      security: [{ bearerAuth: [] }]
+      summary: Collect cash fee in EGP at branch counter (application, test, or license fee)
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /payments/{id}/refund:
+    post:
+      tags: [Payments]
+      security: [{ bearerAuth: [] }]
+      summary: Record authorized refund with mandatory reason
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /test-slots:
+    get:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: List test slots with booking counts and filters
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Create test slot(s); auto-assigns waiting applicants FIFO if allowCitizenBooking=false
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /test-slots/{id}:
+    patch:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Update test slot capacity, active flag, self-booking flag, or location
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    delete:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Delete an unbooked test slot (bookedCount === 0)
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+        '409': { $ref: '#/components/responses/ErrorResponse' }
+
+  /test-appointments:
+    get:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: List appointments ordered newest to oldest
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Book test appointment from branch counter (with optional immediate cash collection)
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /test-appointments/retake:
+    post:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Book retake test appointment from branch counter
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /test-appointments/{id}/reschedule:
+    patch:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Reschedule appointment (supports atomic collectCashNow at counter)
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /test-appointments/{id}/cancel:
+    post:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Cancel open appointment and trigger FIFO auto-assignment on freed non-self-bookable slot
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /test-appointments/{id}/no-show:
+    post:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Mark scheduled past appointment as no-show (enforces 3-strike policy per exam)
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+        '422': { $ref: '#/components/responses/ErrorResponse' }
+
+  /tests:
+    get:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: List recorded exam results
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Record official test result (unlocks next exam / ready_for_issuance + FIFO assign)
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /tests/queue:
+    get:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Examiner daily/filtered test queue
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+
+  /tests/lookup:
+    get:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Lookup previous failed test by testNumber
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /tests/{id}/correct:
+    post:
+      tags: [Testing & Slots]
+      security: [{ bearerAuth: [] }]
+      summary: Correct recorded test score/result with audit reason
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /licenses:
+    get:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: Search & paginate local driving licenses
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+
+  /licenses/{id}:
+    get:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: View full license details
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /licenses/issue:
+    post:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: Issue first-time local driving license atomically
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /licenses/renew:
+    post:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: Renew driving license atomically after card surrender & Vision pass
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /licenses/replace:
+    post:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: Replace lost or damaged driving license atomically
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /detentions:
+    get:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: List detained and released driving licenses
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: Detain an active driving license with EGP fine and mandatory reason
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /detentions/release:
+    post:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: Release a detained license after payment of fine and release fee
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /international-licenses:
+    get:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: Search & list issued International Driving Permits
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+
+  /international-licenses/issue:
+    post:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: Issue International Driving Permit linked to Class-3 license
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /drivers:
+    get:
+      tags: [Licensing & Detentions]
+      security: [{ bearerAuth: [] }]
+      summary: Search & list licensed drivers registry
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+
+  /news:
+    get:
+      tags: [News CMS]
+      security: [{ bearerAuth: [] }]
+      summary: List all news articles (draft, published, archived) for CMS
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [News CMS]
+      security: [{ bearerAuth: [] }]
+      summary: Create bilingual news article
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /news/cover:
+    post:
+      tags: [News CMS]
+      security: [{ bearerAuth: [] }]
+      summary: Upload cover image for news article
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /news/{id}:
+    get:
+      tags: [News CMS]
+      security: [{ bearerAuth: [] }]
+      summary: Get single news article for editing
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    patch:
+      tags: [News CMS]
+      security: [{ bearerAuth: [] }]
+      summary: Update bilingual news article (HTML body sanitized server-side)
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    delete:
+      tags: [News CMS]
+      security: [{ bearerAuth: [] }]
+      summary: Soft-delete news article
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /news/{id}/publish:
+    post:
+      tags: [News CMS]
+      security: [{ bearerAuth: [] }]
+      summary: Publish news article to public homepage
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /news/{id}/unpublish:
+    post:
+      tags: [News CMS]
+      security: [{ bearerAuth: [] }]
+      summary: Unpublish news article back to draft
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /users:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: List staff & citizen user accounts
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+    post:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Create staff user with assigned RBAC roles
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /users/{id}:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Get user account details
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    patch:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Update user roles or email
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    delete:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Archive user account
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /users/{id}/activate:
+    post:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Activate suspended user account
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /users/{id}/deactivate:
+    post:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Deactivate user account (blocks self-deactivation and last admin removal)
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /users/{id}/reset-password:
+    post:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Admin password reset for staff user
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /permissions:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: List all granular system permission keys
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /roles:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: List RBAC roles
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    post:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Create custom RBAC role
+      responses:
+        '201': { $ref: '#/components/responses/CreatedSuccess' }
+
+  /roles/{id}:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Get single RBAC role
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    patch:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Update role name, description, or permissions
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+    delete:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Delete custom non-system role
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /license-classes:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: List license classes for admin configuration
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /license-classes/{id}:
+    patch:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Update license class fee, minimum age, or validity years
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /test-types:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: List test types configuration
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /test-types/{id}:
+    patch:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Update test type fee or passing score
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /application-types:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: List application service fee & availability configuration
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /application-types/{id}:
+    patch:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Update application service fee or online portal toggle
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /settings:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: List operational system settings
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /settings/{key}:
+    patch:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Update operational system setting (e.g. booking.minLeadHours, booking.citizenSelfBookingTestTypes)
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /dashboard/stats:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Aggregated operational KPIs, daily EGP revenue, test pass rates & application volume
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /dashboard/queues:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Real-time operational queues (awaiting review, ready for issuance, today's tests, pending docs, detentions)
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
+
+  /audit-logs:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Paginated & filterable immutable activity audit trail
+      responses:
+        '200': { $ref: '#/components/responses/OkPaginated' }
+
+  /audit-logs/{id}:
+    get:
+      tags: [Admin & Configuration]
+      security: [{ bearerAuth: [] }]
+      summary: Inspect detailed audit log diff snapshot
+      parameters: [{ $ref: '#/components/parameters/IdParam' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkSuccess' }
