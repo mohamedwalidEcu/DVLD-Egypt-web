@@ -26,12 +26,12 @@
 | Token | Format | Lifetime | Storage (browser) | Storage (server) |
 |---|---|---|---|---|
 | Access token | JWT (HS256, secret ≥ 256 bit, from env). Claims: `sub`, `aud`, `tv` (tokenVersion), `jti`, `iat`, `exp` | **15 min** citizen / **10 min** staff | **In memory only** (JS variable). Never in localStorage | none (stateless) |
-| Refresh token | Opaque 256-bit random value | citizen **7 days** (sliding) / staff **12 h** (one shift, absolute) | `httpOnly; Secure; SameSite=Strict; Path=/api/v1/auth` cookie. Name `dvld_rt_c` or `dvld_rt_s` | SHA-256 hash in `refreshTokens` (TTL) |
+| Refresh token | Opaque 256-bit random value | citizen **7 days** (sliding) / staff **12 h** (one shift, absolute) | `httpOnly; Path=/api/v1/auth` cookie (`SameSite=Strict` locally; `SameSite=None; Secure` in cross-origin prod/staging). Name `dvld_rt_c` or `dvld_rt_s` | SHA-256 hash in `refreshTokens` (TTL) |
 
 - **Rotation:** every `/auth/refresh` call issues a new refresh token and revokes the old one (`replacedByTokenId`).
 - **Reuse detection:** if an already-rotated token is presented, the whole `familyId` is revoked (a theft signal), the user is notified and the event is logged.
-- **Session restore:** on app load the SPA calls `POST /auth/refresh`. If that succeeds it gets a fresh access token, so nothing sensitive is persisted in the browser.
-- **CSRF:** the refresh cookie is only sent to `/api/v1/auth/*` (Path) under SameSite=Strict, and those endpoints also require the `X-Requested-With: dvld-web` header plus an Origin allow-list check. All other APIs use the `Authorization: Bearer` header, so they aren't CSRF-prone.
+- **Session restore:** on app load, protected routes (and public routes carrying the non-sensitive `dvld_session_hint` flag) call `POST /auth/refresh` silently so nothing sensitive is persisted in `localStorage`.
+- **CSRF:** the refresh cookie is only sent to `/api/v1/auth/*` (Path), and those endpoints require the `X-Requested-With: dvld-web` header plus a strict Origin allow-list check. All other APIs use the `Authorization: Bearer` header, so they aren't CSRF-prone.
 
 ### 2.3 Per-request verification (`authenticate` middleware)
 1. Verify the JWT signature, `exp` and `aud` (the expected audience is set per router).

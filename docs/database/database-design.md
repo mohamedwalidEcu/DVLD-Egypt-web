@@ -1,7 +1,7 @@
 # Database Design — MongoDB / Mongoose
 
 > Read with [erd-analysis.md](./erd-analysis.md). Decision IDs (D-xx) are explained in [architecture-review.md](../architecture/architecture-review.md).
-> **This is a design document. No Mongoose models have been written.**
+> **Implementation Status:** **Completed & Verified** — All Mongoose models, discriminators, partial-unique indexes, and ACID transactions (`T1`–`T11`) are implemented under `backend/src/`.
 
 ---
 
@@ -334,7 +334,7 @@ State machine: `pending → paid | failed | cancelled | expired`; `paid → refu
 
 ### 3.17 `files` (B)
 Metadata for every uploaded binary (person photos, documents, news covers).
-`storageKey` (random UUID path), `originalName`, `mimeType` (sniffed), `sizeBytes`, `sha256`, `visibility` (`private` / `public`), `ownerPersonId`, `uploadedBy`, `purpose` (`person_photo` / `document` / `news_cover`). Binaries live **outside the web root** behind a storage adapter (local disk in dev, S3-compatible later).
+`storageProvider` (`local` / `cloudinary`), `storageKey` (UUID path or Cloudinary public ID), `externalUrl` (HTTPS Cloudinary URL when cloud-stored), `originalName`, `mimeType` (sniffed), `sizeBytes`, `sha256`, `visibility` (`private` / `public`), `ownerPersonId`, `uploadedBy`, `purpose` (`person_photo` / `document` / `news_cover`). Binaries live **outside the web root** behind a storage adapter (local disk in dev/tests, Cloudinary signed cloud storage in production, streamed via Express RBAC).
 
 ### 3.18 `documents` (B — OR-11, OR-12)
 `personId`, `applicationId` (optional), `type` enum (`national_id_copy`, `training_certificate`, `medical_report`, `damaged_license_photo`, `police_report`), `fileId` ref→files, `status` (`pending_review` / `accepted` / `rejected`), `reviewedBy`, `reviewedAt`, `rejectionReason`.

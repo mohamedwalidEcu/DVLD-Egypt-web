@@ -1,12 +1,8 @@
 # Original ERD & Requirements Analysis
 
 > **Sources analysed**
-> - Requirements: [DVLD-Project-1-Requirements-v1.pdf](../reference/DVLD-Project-1-Requirements-v1.pdf) (8 pages, Arabic). Extracted text: [requirements-extracted-text.txt](../reference/requirements-extracted-text.txt)
-> - ERD: [original-erd.webp](../reference/original-erd.webp) (SQL Server diagram, 13 tables)
->
-> This file is about the **original relational design**. How it maps to MongoDB is in [database-design.md](./database-design.md).
-
-![Original ERD](../reference/original-erd.webp)
+> - Original DVLD Arabic Specification Requirements (`OR-01`..`OR-33`)
+> - Legacy 13-table SQL Server ERD structure mapped into normalized MongoDB collections (see [database-design.md](./database-design.md))
 
 ---
 

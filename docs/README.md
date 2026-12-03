@@ -2,20 +2,21 @@
 
 Welcome to the software architecture, requirements, database, API, and UI/UX documentation for the **Egyptian Driving & Vehicle License Department (DVLD) Web Platform**.
 
-> **Current Project Status:** **Implementation Complete (Phases 1–7 Delivered & Verified).**
-> Full-stack React + Node.js/Express + MongoDB implementation (`frontend/` and `backend/`) is complete with 38 passing automated unit, integration, and contract tests.
+> **Current Project Status:** **Implementation & Cloud Deployment Complete (Phases 1–7 Delivered & Verified).**
+> Full-stack React + Node.js/Express + MongoDB Atlas implementation (`frontend/` and `backend/`) is live on **Vercel** (`https://dvld-egypt-web.vercel.app` & `https://dvld-egypt-api.vercel.app`) with **Cloudinary** media storage, interactive **Swagger UI** (`/api/docs`), `/api/health`, **GitHub Actions CI/CD**, and **39 passing automated tests** (`31` backend + `8` frontend) plus Playwright E2E specs.
 
 ---
 
 ## Documentation Map
 
-### 1. Software Requirements & Architecture (`docs/srs/` & `docs/architecture/`)
-- **[software-requirements-specification.md](./srs/software-requirements-specification.md)** — Formal Software Requirements Specification (SRS): actors, functional requirements (`FR-01`..`FR-10`), non-functional requirements, and acceptance criteria.
+### 1. Software Requirements, Architecture & Final Report (`docs/`)
+- **[DVLD_Egypt_Final_Architectural_Report.pdf](./DVLD_Egypt_Final_Architectural_Report.pdf)** — Complete Capstone Final Architectural Report PDF (Cover, Executive Summary, SRS, System Architecture, Relational ERD, Workflows/Flowchart, API/Swagger, RBAC Matrix, Live Screenshots, QA & Trade-offs).
+- **[software-requirements-specification.md](./srs/software-requirements-specification.md)** — Formal Software Requirements Specification (SRS): actors, functional requirements (`FR-01`..`FR-08`), non-functional requirements, and acceptance criteria.
 - **[project-overview.md](./architecture/project-overview.md)** — Vision, scope, user actors & roles, and functional/non-functional summary.
 - **[traceability-matrix.md](./architecture/traceability-matrix.md)** — Full traceability mapping of Original DVLD Requirements (`OR-01`..`OR-33`), Web Enhancements (`AR-01`..`AR-19`), and Conflict Resolution (`CR-01`..`CR-09`).
 - **[system-architecture.md](./architecture/system-architecture.md)** — Modular monolith architecture, technology stack justification, REST envelope, error codes, and module boundaries.
 - **[frontend-architecture.md](./architecture/frontend-architecture.md)** — React 18 + JavaScript (JSX) + Vite SPA structure, 3-shell layout system, state management, silent token refresh, Arabic-default RTL/LTR i18n, and Light/Dark theming.
-- **[backend-architecture.md](./architecture/backend-architecture.md)** — Node.js 20 + Express + JavaScript (ES Modules) modular structure, middleware pipeline, centralized error handling, payment adapters, file storage, and 5 background cron jobs.
+- **[backend-architecture.md](./architecture/backend-architecture.md)** — Node.js >= 20 + Express + JavaScript (ES Modules) modular monolith + Vercel Serverless adapter (`api/index.js`), middleware pipeline, Swagger UI (`/api/docs`), `/api/health`, Cloudinary + local storage, and 5 background cron jobs.
 - **[security-and-permissions.md](./architecture/security-and-permissions.md)** — Citizen vs. Staff JWT + refresh rotation, Argon2 hashing, 7-role RBAC permissions matrix, PII masking, rate limiting, and XSS protections.
 - **[architecture-review.md](./architecture/architecture-review.md)** — Architecture audit, domain defect resolutions, operational defaults, and **Design Decisions Log (`D-01`..`D-33`)**.
 

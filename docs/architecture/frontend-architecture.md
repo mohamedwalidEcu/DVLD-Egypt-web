@@ -34,7 +34,7 @@ frontend/
 │   │   │   ├── RequirePermission.jsx # Route/element guard checking staff permission key(s)
 │   │   │   └── GuestOnly.jsx         # Redirects logged-in users away from /login & /register
 │   │   └── providers/
-│   │       ├── AuthProvider.jsx      # Bootstraps silent POST /auth/refresh on initial load
+│   │       ├── AuthProvider.jsx      # Non-blocking public render + silent /auth/refresh on protected routes or session hint
 │   │       ├── ThemeProvider.jsx     # Manages 'light' | 'dark' | 'system' & <html class="dark">
 │   │       └── LocaleProvider.jsx    # Syncs i18next language with <html lang dir> & Radix DirectionProvider
 │   │
@@ -78,7 +78,7 @@ frontend/
 │   │       └── localizedField.js     # pickLocalized({ ar, en }, currentLang) with graceful fallback
 │   │
 │   ├── stores/                       # Minimal client-only Zustand stores (.js)
-│   │   ├── auth.store.js             # In-memory accessToken, user object, permission Set (NEVER persisted to localStorage)
+│   │   ├── auth.store.js             # In-memory accessToken, user, permissions Set (only non-sensitive dvld_session_hint in localStorage)
 │   │   └── ui.store.js               # Sidebar collapsed state, active modals
 │   │
 │   ├── constants/                    # Frozen domain enums (statuses.js, serviceCodes.js, permissions.js)
@@ -93,7 +93,9 @@ frontend/
 │       ├── tokens.css                # Semantic Light & Dark CSS custom properties
 │       └── globals.css               # Tailwind layers, font-family per [lang], print styles for receipts/licenses
 │
-├── tests/                            # Vitest component/validator tests (.test.js/.test.jsx) + Playwright E2E specs
+├── tests/                            # Vitest unit/i18n contract tests (.test.js) + Playwright E2E specs (e2e/)
+├── vercel.json                       # SPA fallback rewrite to /index.html
+├── playwright.config.js
 ├── .env.example
 ├── eslint.config.js
 ├── package.json                      # "type": "module"

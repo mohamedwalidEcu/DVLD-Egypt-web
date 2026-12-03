@@ -17,9 +17,7 @@ coverage/
 test-results/
 playwright-report/
 frontend/.env.e2e
-docs/reference/DVLD-Project-1-Requirements-v1.pdf
-docs/reference/original-erd.webp
-docs/reference/requirements-extracted-text.txt
+
 
 # Logs & runtime storage
 logs/
@@ -27,6 +25,9 @@ logs/
 npm-debug.log*
 backend/uploads/
 backend/storage/
+
+# Local temporary defense study guide (remove before defense)
+DEFENSE_STUDY_GUIDE.md
 
 # OS & Editors
 .DS_Store

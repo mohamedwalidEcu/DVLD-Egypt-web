@@ -10,17 +10,17 @@
 ```mermaid
 flowchart LR
     subgraph Browser
-        SPA["React SPA (Vite)\nPublic + Citizen Portal + Admin Dashboard\n(code-split route trees)"]
+        SPA["React SPA (Vite · Vercel)\ndvld-egypt-web.vercel.app\nPublic + Citizen Portal + Admin Dashboard"]
     end
-    subgraph Server["Node.js / Express API (stateless)"]
+    subgraph Server["Node.js / Express API (Vercel Serverless · dvld-egypt-api.vercel.app)"]
         MW["Middleware chain\nhelmet · cors · requestId · rate-limit · auth · validate"]
-        MOD["Feature modules\ncontroller → service → model"]
-        JOBS["In-process scheduled jobs\n(expiry, reminders, reconciliation)"]
-        STORE["Storage adapter\n(local disk → S3-compatible)"]
-        PAY["Payment adapter\n(counter · simulated · gateway later)"]
+        MOD["Feature modules\ncontroller → service → model · /api/health · /api/docs"]
+        JOBS["Scheduled jobs (node-cron in persistent mode)\n(expiry, reminders, reconciliation)"]
+        STORE["Storage adapter\n(Cloudinary HTTPS in prod · local disk in dev)"]
+        PAY["Payment adapter\n(counter · simulated · paymob-ready)"]
     end
-    DB[("MongoDB replica set\nMongoose ODM")]
-    FS[("Private file storage")]
+    DB[("MongoDB Atlas M0 Replica Set\nMongoose 8 ODM · ACID")]
+    FS[("Cloudinary / Private File Storage")]
     SPA -- "HTTPS JSON /api/v1\nBearer access token" --> MW
     SPA -- "httpOnly refresh cookie\n/api/v1/auth/*" --> MW
     MW --> MOD
@@ -59,8 +59,8 @@ flowchart LR
 | Logging | **pino** + `pino-http` (JSON logs, request IDs, redaction) | Fast, structured |
 | Uploads | `multer` + `file-type` + `sharp` | See the security doc §7 |
 | Jobs | `node-cron` in-process, with a Mongo-based lock (`jobLocks`, or an atomic flag in `settings`) | No Redis/queue needed at this scale. Can be swapped for BullMQ later |
-| Testing | Vitest (unit, both sides), Supertest + `mongodb-memory-server` **replica set** (API integration), Playwright (E2E, AR/EN × light/dark) | |
-| Tooling | ESLint, Prettier, Husky + lint-staged, GitHub Actions CI | |
+| Testing | Vitest (unit & integration, both sides), Supertest + isolated `mongod` **replica set** (`mongoReplicaTestHarness.js` locally / `supercharge/mongodb-github-action` in CI), Playwright (E2E, AR/EN × light/dark) | |
+| Tooling & Deployment | ESLint, GitHub Actions CI/CD (`.github/workflows/ci.yml`), Vercel (Frontend SPA + Express Serverless Backend), MongoDB Atlas M0, Cloudinary, Swagger UI (`/api/docs`) | |
 
 **Deliberately excluded:** Redis, message brokers, GraphQL, SSR, microservices, Docker orchestration in development (a single `docker compose` for MongoDB is optional).
 
@@ -232,14 +232,16 @@ DVLD web/                      ← repository root ("DVLD/")
 ├── backend/                   Node.js + Express + JavaScript (ESM) API (see backend-architecture.md §2)
 ├── docs/
 │   ├── README.md              documentation index
-│   ├── reference/             original requirements PDF, ERD image, extracted text
+│   ├── DVLD_Egypt_Final_Architectural_Report.pdf  final capstone report PDF
+│   ├── srs/                   Software Requirements Specification (SRS)
+│   ├── reference/             shared validation test vectors
 │   ├── architecture/          overview, system architecture, frontend, backend, security, traceability, review
 │   ├── database/              ERD analysis, MongoDB design
-│   ├── api/                   API documentation
+│   ├── api/                   OpenAPI 3.0.3 (openapi.yaml) + API documentation
 │   ├── workflows/             business workflows
 │   ├── design/                sitemap, UI/UX guidelines
 │   └── planning/              implementation roadmap
-├── .github/workflows/         CI (ESLint + unit/integration tests for both apps), added during implementation
+├── .github/workflows/ci.yml   CI/CD pipeline (ESLint, Vitest + Replica Set, Vite build)
 ├── .editorconfig
 ├── .gitignore
 └── README.md
