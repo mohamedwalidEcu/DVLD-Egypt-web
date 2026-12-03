@@ -91,4 +91,4 @@ The system supports 7 distinct Mongoose application discriminator workflows with
 | **Security & OWASP Top 10** | Strict CORS allowlists, Helmet HTTP headers, tiered rate limiting, NoSQL injection & XSS sanitization (`sanitize-html`), Zod request validation, zero secrets committed to Git. |
 | **Data Integrity** | MongoDB Replica Set multi-document ACID transactions (`withTransaction`), partial unique indexes, soft-archiving instead of destructive deletion. |
 | **Observability & Readiness** | Structured Pino request logging (`X-Request-Id`), centralized error codes (`errorCodes.js`), and `/api/health` + `/api/v1/health` readiness checks. |
-| **Automated Verification** | 38 passing automated tests (30 backend unit + replica-set integration tests + 8 frontend validator/contract/i18n tests). |
+| **Automated Verification** | 39 passing automated tests (31 backend unit + replica-set integration tests + 8 frontend validator/contract/i18n tests), plus Playwright E2E journeys. |
